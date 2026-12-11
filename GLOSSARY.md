@@ -7,8 +7,10 @@
 - **Option**: one choice inside a multiple choice, checkboxes or dropdown Field block.
 - **Editor**: the document-style page where the owner edits a Form (BlockNote, editable).
 - **Preview**: the Form rendered as a respondent sees it (BlockNote, read-only), with working inputs and validation. It saves nothing.
-- **Answer**: a value entered into a Field block in Preview. It is held in client state, never in the Form.
+- **Answer**: a value entered into a Field block, keyed by block id. In Preview it is held in client state only. On the Public link it is stored in a Submission. It is never written into the Form.
 - **Demo account**: the seeded user whose credentials go to the reviewers.
-- **Submission** _(stretch)_: a stored set of Answers sent through a Form's public link.
+- **Published form**: a Form whose snapshot (`published_title`, `published_content`) is live on its Public link. Later edits stay drafts ("Unpublished changes") until the owner publishes again. See ADR-0004.
+- **Public link**: `/f/:id`, where `id` is the first 8 hex characters of the Form's uuid. Anyone can fill in a Published form there without logging in.
+- **Submission**: a stored set of Answers sent through a Form's Public link. The owner sees them in the Submissions table, one column per Field block of the current snapshot.
 
 Avoid: "question" (say Field block), "survey" (say Form), "element"/"widget" (say Block).

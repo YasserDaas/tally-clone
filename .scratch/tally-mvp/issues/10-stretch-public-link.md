@@ -1,6 +1,6 @@
 # 10: (Stretch) Public link and Submissions
 
-Status: needs-triage
+Status: wontfix
 Blocked by: 09
 
 ## What to do
@@ -10,3 +10,7 @@ Blocked by: 09
 - Owner view: a responses table per Form (one column per Field block).
 
 Only start this once 09 is live.
+
+## Comments
+
+Superseded by 11–14 after grilling on 2026-12-11. The 09 blocker was dropped, and the decisions are in ADR-0004.
