@@ -145,4 +145,19 @@ describe("forms: public id prefix guard", () => {
 		expect(copy.id).toBe(fresh);
 		expect(queue).toEqual([]);
 	});
+
+	it("concurrent creates drawing the same new prefix still end up with distinct prefixes", async () => {
+		const { headers } = await signUpUser();
+		const shared = crypto.randomUUID().slice(0, 8);
+		const callers = await Promise.all(
+			[1, 2].map((n) => {
+				const queue = [withPrefix(shared, n), crypto.randomUUID()];
+				return callerFor(headers, () => queue.shift()!);
+			})
+		);
+
+		const created = await Promise.all(callers.map((caller) => caller.forms.create({})));
+
+		expect(prefix(created[0]!.id)).not.toBe(prefix(created[1]!.id));
+	});
 });

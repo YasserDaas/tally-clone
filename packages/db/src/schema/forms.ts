@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { index, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { index, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 import { user } from "./auth";
 
@@ -23,5 +23,9 @@ export const forms = pgTable(
 		createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 		updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull()
 	},
-	(table) => [index("forms_owner_id_idx").on(table.ownerId)]
+	(table) => [
+		index("forms_owner_id_idx").on(table.ownerId),
+		// The public id is the uuid's first 8 hex characters (ADR-0004); no two Forms may share one.
+		uniqueIndex("forms_id_prefix_idx").using("btree", sql`left(${table.id}::text, 8)`)
+	]
 );
