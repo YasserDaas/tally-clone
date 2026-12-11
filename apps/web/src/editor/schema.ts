@@ -9,11 +9,11 @@ import { fieldBlockSpecs } from "./field-blocks";
  * Field blocks are in field-blocks.tsx; mirror them in packages/api/src/form-content.ts.
  */
 export const formSchema = BlockNoteSchema.create({
-  blockSpecs: {
-    paragraph: defaultBlockSpecs.paragraph,
-    heading: createHeadingBlockSpec({ levels: [1, 2, 3], allowToggleHeadings: false }),
-    ...fieldBlockSpecs,
-  },
+	blockSpecs: {
+		paragraph: defaultBlockSpecs.paragraph,
+		heading: createHeadingBlockSpec({ levels: [1, 2, 3], allowToggleHeadings: false }),
+		...fieldBlockSpecs
+	}
 });
 
 export type FormSchema = typeof formSchema;

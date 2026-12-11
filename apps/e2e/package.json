@@ -1,13 +1,13 @@
 {
-  "name": "@tally-clone/e2e",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "smoke": "playwright test"
-  },
-  "devDependencies": {
-    "@playwright/test": "^1.60.0",
-    "@types/bun": "catalog:",
-    "typescript": "catalog:"
-  }
+	"name": "@tally-clone/e2e",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"smoke": "playwright test"
+	},
+	"devDependencies": {
+		"@playwright/test": "^1.60.0",
+		"@types/bun": "catalog:",
+		"typescript": "catalog:"
+	}
 }

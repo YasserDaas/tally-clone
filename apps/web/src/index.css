@@ -2,5 +2,5 @@
 
 /* BlockNote: let the page background show through, like Tally's plain document. */
 .bn-container.bn-root[data-color-scheme] {
-  --bn-colors-editor-background: transparent;
+	--bn-colors-editor-background: transparent;
 }

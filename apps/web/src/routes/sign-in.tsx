@@ -6,5 +6,5 @@ import type { Route } from "./+types/sign-in";
 export const clientLoader = ({ request }: Route.ClientLoaderArgs) => redirectIfSignedIn(request);
 
 export default function Page() {
-  return <AuthForm mode="sign-in" />;
+	return <AuthForm mode="sign-in" />;
 }

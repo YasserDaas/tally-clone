@@ -8,17 +8,17 @@ import { defineConfig } from "vite";
 const serverUrl = process.env.SERVER_URL ?? "http://localhost:3000";
 
 export default defineConfig({
-  resolve: {
-    tsconfigPaths: true,
-  },
-  optimizeDeps: {
-    entries: ["src/**/*.{ts,tsx}"],
-  },
-  server: {
-    proxy: {
-      "/api": { target: serverUrl, changeOrigin: false },
-      "/trpc": { target: serverUrl, changeOrigin: false },
-    },
-  },
-  plugins: [varlockVitePlugin({ ssrInjectMode: "auto-load" }), tailwindcss(), reactRouter()],
+	resolve: {
+		tsconfigPaths: true
+	},
+	optimizeDeps: {
+		entries: ["src/**/*.{ts,tsx}"]
+	},
+	server: {
+		proxy: {
+			"/api": { target: serverUrl, changeOrigin: false },
+			"/trpc": { target: serverUrl, changeOrigin: false }
+		}
+	},
+	plugins: [varlockVitePlugin({ ssrInjectMode: "auto-load" }), tailwindcss(), reactRouter()]
 });
