@@ -1,143 +1,76 @@
-# tally-clone
+# Tally clone
 
-This project was created with [Better-T-Stack](https://github.com/AmanVarshney01/create-better-t-stack), a modern TypeScript stack that combines React, React Router, Hono, TRPC, and more.
+A simplified [Tally](https://tally.so) form builder: write a form like a document, type `/` to insert inputs, and preview it exactly as a respondent would see it.
 
-## Features
+- **Live:** <LIVE_URL>
+- **Demo account:** `demo@example.com` / `<DEMO_PASSWORD>` (it comes with two sample forms). You can also sign up with your own email and password.
 
-- **TypeScript** - For type safety and improved developer experience
-- **React Router** - Declarative routing for React
-- **TailwindCSS** - Utility-first CSS for rapid UI development
-- **Shared UI package** - shadcn/ui primitives live in `packages/ui`
-- **Hono** - Lightweight, performant server framework
-- **tRPC** - End-to-end type-safe APIs
-- **Bun** - Runtime environment
-- **Drizzle** - TypeScript-first ORM
-- **PostgreSQL** - Database engine
-- **Authentication** - Better-Auth
-- **Oxlint** - Oxlint + Oxfmt (linting & formatting)
-- **Turborepo** - Optimized monorepo build system
+## What it does
 
-## Getting Started
+- **Auth**: email and password sign-up, sign-in and sign-out (Better Auth).
+- **Dashboard**: lists your forms with title and last edited time. You can create, open, duplicate and delete forms.
+- **Editor**: a document-style editor built on BlockNote. The title sits above the blocks. Content blocks are heading and paragraph. Field blocks are short answer, long answer, email, number, multiple choice, checkboxes and dropdown. Each field has a label, an optional placeholder, editable options for the choice types, and a required toggle.
+- **Autosave**: edits are saved automatically after a short pause, with a Saving / Saved indicator and a retry on failure. There is no Save button.
+- **Preview** (`/forms/:id/preview`): the form rendered with working inputs and validation (required, email and number formats). Submitting saves nothing, and a notice says so.
 
-First, install the dependencies:
+## How it works
+
+A Bun monorepo: React Router app (`apps/web`), Hono + tRPC API (`apps/server`, logic in `packages/api`), Drizzle on PostgreSQL (`packages/db`), Better Auth (`packages/auth`), shared shadcn/ui (`packages/ui`) and a Playwright smoke test (`apps/e2e`).
+
+Design decisions are recorded as ADRs:
+
+- [0001: one Railway service on a single origin](docs/adr/0001-single-origin-railway-service.md). Hono serves both the API and the built SPA, which keeps login cookies same-site.
+- [0002: form content stored as one JSONB document](docs/adr/0002-form-content-as-jsonb.md)
+- [0003: Preview renders the form with read-only BlockNote](docs/adr/0003-preview-on-readonly-blocknote.md). The editor and the preview can't drift apart.
+
+Terms are defined in [GLOSSARY.md](GLOSSARY.md).
+
+## What comes next
+
+A public share link (`/f/:id`) so anyone can fill in a form without logging in, stored submissions, and a responses table per form. Preview already renders the real inputs, so this mostly adds a submit endpoint and storage.
+
+## Run locally
+
+Requires [Bun](https://bun.sh) and Docker (for PostgreSQL).
 
 ```bash
 bun install
+cp apps/server/.env.example apps/server/.env   # then set BETTER_AUTH_SECRET (32+ chars)
+cp apps/web/.env.example apps/web/.env
+bun db:start        # Postgres via docker compose; set POSTGRES_PORT if 5432 is taken
+bun db:push         # apply the schema
+bun db:seed         # optional: Demo account and sample forms (needs DATABASE_URL, see below)
+bun dev             # web on http://localhost:5173, API on http://localhost:3000
 ```
 
-## Database Setup
+If you change `POSTGRES_PORT`, update the port in `DATABASE_URL` in `apps/server/.env` to match. `bun db:stop` / `bun db:down` stop the database.
 
-This project uses PostgreSQL with Drizzle ORM.
-
-1. Make sure you have a PostgreSQL database set up.
-2. Update your `apps/server/.env` file with your PostgreSQL connection details.
-
-3. Apply the schema to your database:
+### Seeding
 
 ```bash
-bun run db:push
+DATABASE_URL=postgresql://postgres:password@localhost:5432/tally-clone bun db:seed
 ```
 
-Then, run the development server:
+Creates the Demo account and the sample forms. It is safe to run repeatedly and never overwrites existing forms. Override the account with `DEMO_EMAIL`, `DEMO_PASSWORD` and `DEMO_NAME` (defaults: `demo@example.com`, `demo-password-1234`, `Demo`). The schema must already be applied.
+
+### Tests
 
 ```bash
-bun run dev
+bun run test            # unit and API tests (the API tests need the Postgres from `bun db:start`)
+bun run check-types
 ```
 
-Open [http://localhost:5173](http://localhost:5173) in your browser to see the web application.
-The API is running at [http://localhost:3000](http://localhost:3000).
-
-## UI Customization
-
-React web apps in this stack share shadcn/ui primitives through `packages/ui`.
-
-- Change design tokens and global styles in `packages/ui/src/styles/globals.css`
-- Update shared primitives in `packages/ui/src/components/*`
-- Adjust shadcn aliases or style config in `packages/ui/components.json` and `apps/web/components.json`
-
-### Add more shared components
-
-Run this from the project root to add more primitives to the shared UI package:
+Smoke test (Playwright, against a running app):
 
 ```bash
-npx shadcn@latest add accordion dialog popover sheet table -c packages/ui
+bunx --cwd apps/e2e playwright install chromium   # first time only
+BASE_URL=http://localhost:5173 bun run --cwd apps/e2e smoke
 ```
 
-Import shared components like this:
+## Deploy
 
-```tsx
-import { Button } from "@tally-clone/ui/components/button";
-```
+Deployed as one Railway service plus Railway Postgres. `scripts/railway-setup.sh` is an interactive wizard that walks through the Railway setup and the required environment variables. The container applies database migrations on start.
 
-### Add app-specific blocks
+## Agent session logs
 
-If you want to add app-specific blocks instead of shared primitives, run the shadcn CLI from `apps/web`.
-
-## Environment Configuration
-
-Each app owns its environment schema in `.env.schema`. Varlock generates `src/env.ts` during installation; run `bun run env:generate` after changing a schema. Commit schemas, and keep secrets in ignored env files or your deployment platform.
-
-Import the generated `ENV` accessor in application code. Shared database and auth packages receive configuration or initialized clients from the application. See [Varlock's monorepo guide](https://varlock.dev/guides/monorepos/).
-
-Bun's automatic env loading is disabled in `bunfig.toml`; the framework integration or server bootstrap loads Varlock. Node deployments must include Varlock and its dependencies alongside the app schema.
-
-Run standalone Node/Bun tools that use Varlock from the owning app directory so they load that app's schema and env files. `env:generate` only generates TypeScript files; it does not initialize environment values in a subsequent command.
-
-## Deployment
-
-### Docker Compose
-
-- Target: server
-- Config: `docker-compose.yml` (app Dockerfiles live in `apps/*/Dockerfile`)
-- Build images: bun run docker:build
-- Start: bun run docker:up
-- Logs: bun run docker:logs
-- Stop: bun run docker:down
-
-Environment variables are read from each app's `.env` file (baked into web builds for public variables) and overridden in `docker-compose.yml` for container networking.
-
-For more details, see the guide on [Deploying with Docker Compose](https://www.better-t-stack.dev/docs/guides/docker).
-
-## Git Hooks and Formatting
-
-- Run checks: `bun run check`
-
-## Project Structure
-
-```
-tally-clone/
-├── apps/
-│   ├── web/         # Frontend application (React + React Router)
-│   └── server/      # Backend API (Hono, TRPC)
-├── packages/
-│   ├── ui/          # Shared shadcn/ui components and styles
-│   ├── api/         # API layer / business logic
-│   ├── auth/        # Authentication configuration & logic
-│   └── db/          # Database schema & queries
-```
-
-## Available Scripts
-
-- `bun run dev`: Start all applications in development mode
-- `bun run build`: Build all applications
-- `bun run dev:web`: Start only the web application
-- `bun run dev:server`: Start only the server
-- `bun run check-types`: Check TypeScript types across all apps
-- `bun run db:push`: Push schema changes to database
-- `bun run db:generate`: Generate database client/types
-- `bun run db:migrate`: Run database migrations
-- `bun run db:studio`: Open database studio UI
-- `bun run check`: Run Oxlint and Oxfmt
-- `bun run docker:build`: Build the Docker Compose images
-- `bun run docker:up`: Build and start the Docker Compose stack
-- `bun run docker:logs`: Tail logs from the Docker Compose stack
-- `bun run docker:down`: Stop the Docker Compose stack
-
-## Better Auth Schema Generation
-
-After changing auth plugins or schema options, run `bun run auth:generate` from the project root. The script runs the Better Auth CLI through `varlock run` from the owning app directory, loading the auth instance from `src/services.ts`. Review the schema changes, then use your ORM's migration workflow to apply them.
-
-## Demo seed and smoke test
-
-- `DATABASE_URL=<url> bun db:seed` creates the Demo account (`DEMO_EMAIL`, `DEMO_PASSWORD`, `DEMO_NAME`; defaults `demo@example.com` / `demo-password-1234` / `Demo`) and the sample Forms. Safe to run repeatedly. The schema must already be migrated.
-- `BASE_URL=<origin> bun run --cwd apps/e2e smoke` runs the Playwright smoke test (first time: `bunx --cwd apps/e2e playwright install chromium`). Default `BASE_URL` is `http://localhost:5173`.
+Sent separately.
