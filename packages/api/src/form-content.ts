@@ -10,16 +10,17 @@ import { z } from "zod";
 // BlockNote inline content, kept loose: the editor owns its shape.
 const inlineContentSchema = z.array(z.looseObject({ type: z.string() }));
 
-// Props of a custom Field block. BlockNote props are primitives, so options are a JSON string.
+// Props of a custom Field block. BlockNote props are primitives, so options are a JSON string
+// (an array of at least one string). Keep in step with apps/web/src/editor/field-blocks.tsx.
 const optionsProp = z.string().refine((value) => {
   try {
-    return z.array(z.string()).safeParse(JSON.parse(value)).success;
+    return z.array(z.string()).min(1).safeParse(JSON.parse(value)).success;
   } catch {
     return false;
   }
-}, "options must be a JSON array of strings");
+}, "options must be a JSON array with at least one string");
 
-const textFieldProps = { placeholder: z.string().optional(), required: z.boolean() };
+const textFieldProps = { placeholder: z.string(), required: z.boolean() };
 const choiceFieldProps = { options: optionsProp, required: z.boolean() };
 
 /** A Field block: strict props, label as inline content, never any children. */
@@ -40,7 +41,7 @@ export const fieldBlockSchemas = [
   fieldBlock("number", textFieldProps),
   fieldBlock("multipleChoice", choiceFieldProps),
   fieldBlock("checkboxes", choiceFieldProps),
-  fieldBlock("dropdown", { ...choiceFieldProps, placeholder: z.string().optional() }),
+  fieldBlock("dropdown", { ...choiceFieldProps, placeholder: z.string() }),
 ] as const;
 
 /** BlockNote built-in block types allowed through as-is (Content blocks and friends). */
