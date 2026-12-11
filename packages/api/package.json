@@ -13,6 +13,7 @@
     "@tally-clone/auth": "workspace:*",
     "@tally-clone/db": "workspace:*",
     "@trpc/client": "catalog:",
+    "drizzle-orm": "catalog:",
     "@trpc/server": "catalog:",
     "zod": "catalog:"
   },

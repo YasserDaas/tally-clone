@@ -1,6 +1,8 @@
+import { formsRouter } from "./forms";
 import { protectedProcedure, publicProcedure, router } from "../index";
 
 export const appRouter = router({
+  forms: formsRouter,
   healthCheck: publicProcedure.query(() => {
     return "OK";
   }),
