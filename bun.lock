@@ -56,6 +56,7 @@
         "@react-router/node": "^8.5.1",
         "@react-router/serve": "^8.5.1",
         "@tally-clone/api": "workspace:*",
+        "@tally-clone/forms": "workspace:*",
         "@tally-clone/ui": "workspace:*",
         "@tanstack/react-form": "^1.33.5",
         "@tanstack/react-query": "^5.108.7",
@@ -93,6 +94,7 @@
       "dependencies": {
         "@tally-clone/auth": "workspace:*",
         "@tally-clone/db": "workspace:*",
+        "@tally-clone/forms": "workspace:*",
         "@trpc/client": "catalog:",
         "@trpc/server": "catalog:",
         "drizzle-orm": "catalog:",
@@ -138,6 +140,14 @@
         "drizzle-kit": "1.0.0-rc.6",
         "typescript": "catalog:",
         "varlock": "catalog:",
+      },
+    },
+    "packages/forms": {
+      "name": "@tally-clone/forms",
+      "devDependencies": {
+        "@tally-clone/config": "workspace:*",
+        "typescript": "catalog:",
+        "vitest": "^5.1.2",
       },
     },
     "packages/ui": {
@@ -540,6 +550,8 @@
     "@tally-clone/db": ["@tally-clone/db@workspace:packages/db"],
 
     "@tally-clone/e2e": ["@tally-clone/e2e@workspace:apps/e2e"],
+
+    "@tally-clone/forms": ["@tally-clone/forms@workspace:packages/forms"],
 
     "@tally-clone/ui": ["@tally-clone/ui@workspace:packages/ui"],
 

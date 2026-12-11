@@ -1,6 +1,6 @@
 # 13: Respondents submit the Published form
 
-Status: needs-triage
+Status: resolved
 Blocked by: 12
 ADR: docs/adr/0004-publishing-snapshots-the-form.md, docs/adr/0002-form-content-as-jsonb.md
 
@@ -37,3 +37,7 @@ ADR: docs/adr/0004-publishing-snapshots-the-form.md, docs/adr/0002-form-content-
 - The validator unit tests (moved from `apps/web/test/validation.test.ts`) pass in their new home.
 
 ## Comments
+
+- Added `packages/forms` (`@tally-clone/forms`: `field-types`, `validation`) shared by web and API; validator tests moved there. The validator now also rejects unknown block ids, answers outside the Options, wrong answer shapes and over-long answers (10k chars, 100 checkbox items).
+- `submissions` table + `submissions.create` (own router file `routers/submissions.ts`). BAD_REQUEST carries per-block errors as `data.blockErrors` (tRPC errorFormatter in `packages/api/src/index.ts`).
+- `/f/:id` has Submit with client validation, inline server errors and the thank-you state. Verified in a browser logged out against a source-built server.

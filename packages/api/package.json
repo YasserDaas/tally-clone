@@ -13,6 +13,7 @@
 	"dependencies": {
 		"@tally-clone/auth": "workspace:*",
 		"@tally-clone/db": "workspace:*",
+		"@tally-clone/forms": "workspace:*",
 		"@trpc/client": "catalog:",
 		"@trpc/server": "catalog:",
 		"drizzle-orm": "catalog:",
