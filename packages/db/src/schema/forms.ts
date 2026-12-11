@@ -16,6 +16,10 @@ export const forms = pgTable(
 			.$type<unknown[]>()
 			.notNull()
 			.default(sql`'[]'::jsonb`),
+		// Snapshot served on the Public link (ADR-0004). `publishedAt` null means unpublished.
+		publishedTitle: text("published_title"),
+		publishedContent: jsonb("published_content").$type<unknown[]>(),
+		publishedAt: timestamp("published_at", { withTimezone: true }),
 		createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 		updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull()
 	},

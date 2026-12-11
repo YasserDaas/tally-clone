@@ -1,0 +1,89 @@
+{
+	"type": "diff",
+	"version": "10",
+	"dialect": "postgres",
+	"id": "432ab959-8738-4747-b5e1-1e668dd7368d",
+	"prevIds": ["4fe89630-65dd-4631-88bf-e42b978f2cca"],
+	"footprints": [
+		{
+			"statementType": "add_column",
+			"statementTarget": ["column", "public", "forms", "published_title"],
+			"writes": [
+				"s|col|public.forms.published_title",
+				"n|col|public.forms.published_title",
+				"e|col|public.forms.published_title"
+			],
+			"reads": ["n|tbl|public.forms", "n|sch|public"]
+		},
+		{
+			"statementType": "add_column",
+			"statementTarget": ["column", "public", "forms", "published_content"],
+			"writes": [
+				"s|col|public.forms.published_content",
+				"n|col|public.forms.published_content",
+				"e|col|public.forms.published_content"
+			],
+			"reads": ["n|tbl|public.forms", "n|sch|public"]
+		},
+		{
+			"statementType": "add_column",
+			"statementTarget": ["column", "public", "forms", "published_at"],
+			"writes": [
+				"s|col|public.forms.published_at",
+				"n|col|public.forms.published_at",
+				"e|col|public.forms.published_at"
+			],
+			"reads": ["n|tbl|public.forms", "n|sch|public"]
+		}
+	],
+	"deltas": [
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "forms",
+				"name": "published_title",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "forms",
+				"name": "published_content",
+				"type": "jsonb",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "forms",
+				"name": "published_at",
+				"type": "timestamp with time zone",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		}
+	]
+}

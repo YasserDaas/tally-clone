@@ -1,10 +1,11 @@
 import { Button } from "@tally-clone/ui/components/button";
 import { Skeleton } from "@tally-clone/ui/components/skeleton";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeftIcon, EyeIcon } from "lucide-react";
-import { useState } from "react";
+import { EyeIcon } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 
+import { FormHeader, type PublishState } from "@/components/form-header";
 import { FormEditor } from "@/editor/form-editor";
 import { SaveIndicator } from "@/editor/save-indicator";
 import { useAutosave } from "@/editor/use-autosave";
@@ -42,8 +43,20 @@ export default function FormEditorRoute() {
 	return <EditorPage key={form.data.id} form={form.data} />;
 }
 
-function EditorPage({ form }: { form: { id: string; title: string; content: unknown } }) {
+function EditorPage({ form }: { form: { id: string; title: string; content: unknown } & PublishState }) {
 	const autosave = useAutosave(form.id);
+	const [publishState, setPublishState] = useState<PublishState>({
+		publishedAt: form.publishedAt,
+		hasUnpublishedChanges: form.hasUnpublishedChanges
+	});
+	// Any save after publishing makes the Form differ from its snapshot.
+	useEffect(() => {
+		if (autosave.status === "saving") {
+			setPublishState((s) =>
+				s.publishedAt !== null && !s.hasUnpublishedChanges ? { ...s, hasUnpublishedChanges: true } : s
+			);
+		}
+	}, [autosave.status]);
 	const [title, setTitle] = useState(form.title);
 	const [lastGoodTitle, setLastGoodTitle] = useState(form.title);
 
@@ -58,17 +71,18 @@ function EditorPage({ form }: { form: { id: string; title: string; content: unkn
 
 	return (
 		<div className="overflow-y-auto">
-			<div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-3">
-				<Button variant="ghost" size="sm" render={<Link to="/" />}>
-					<ArrowLeftIcon /> Dashboard
+			<FormHeader
+				formId={form.id}
+				tab="edit"
+				publishState={publishState}
+				onPublishStateChange={setPublishState}
+				publishDisabled={autosave.status === "saving"}
+			>
+				<SaveIndicator status={autosave.status} error={autosave.error} onRetry={autosave.retry} />
+				<Button variant="outline" size="sm" render={<Link to={`/forms/${form.id}/preview`} />}>
+					<EyeIcon /> Preview
 				</Button>
-				<div className="flex items-center gap-3">
-					<SaveIndicator status={autosave.status} error={autosave.error} onRetry={autosave.retry} />
-					<Button variant="outline" size="sm" render={<Link to={`/forms/${form.id}/preview`} />}>
-						<EyeIcon /> Preview
-					</Button>
-				</div>
-			</div>
+			</FormHeader>
 			<div className="mx-auto max-w-3xl px-4 pb-24 pt-6">
 				<input
 					aria-label="Form title"

@@ -94,7 +94,18 @@ export default function Dashboard() {
 							<Card size="sm">
 								<CardContent className="flex items-center justify-between gap-4">
 									<Link to={`/forms/${form.id}`} className="min-w-0 flex-1">
-										<div className="truncate font-medium">{form.title}</div>
+										<div className="flex items-center gap-2">
+											<span className="truncate font-medium">{form.title}</span>
+											<span
+												className={
+													form.publishedAt
+														? "rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary"
+														: "rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground"
+												}
+											>
+												{form.publishedAt ? "Published" : "Draft"}
+											</span>
+										</div>
 										<div
 											className="text-muted-foreground text-xs"
 											title={new Date(form.updatedAt).toLocaleString()}
