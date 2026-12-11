@@ -2,6 +2,7 @@ import { insertOrUpdateBlockForSlashMenu } from "@blocknote/core";
 import { createReactBlockSpec } from "@blocknote/react";
 import { useEffect, useRef, type ReactNode } from "react";
 
+import { usePreview } from "./preview-context";
 import {
   addOptionAfter,
   encodeOptions,
@@ -59,9 +60,43 @@ function setProps(editor: AnyEditor, block: FieldBlock, props: Record<string, un
   editor.updateBlock(block, { props });
 }
 
+/**
+ * ProseMirror listens natively on its root and handles keys (arrows, type-ahead), paste and
+ * mousedown even when read-only, which breaks <select> and friends. React's stopPropagation is too
+ * late (React listens higher up), so stop these events natively, on the way up from the control.
+ * Default actions are untouched, so the inputs behave normally.
+ */
+const SHIELDED_EVENTS = [
+  "keydown",
+  "keyup",
+  "keypress",
+  "beforeinput",
+  "paste",
+  "cut",
+  "copy",
+  "mousedown",
+  "dragstart",
+  "compositionstart",
+  "compositionend",
+] as const;
+
+function useShieldFromProseMirror(ref: React.RefObject<HTMLElement | null>, enabled: boolean) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!enabled || !el) return;
+    const stop = (e: Event) => e.stopPropagation();
+    for (const type of SHIELDED_EVENTS) el.addEventListener(type, stop);
+    return () => {
+      for (const type of SHIELDED_EVENTS) el.removeEventListener(type, stop);
+    };
+  }, [ref, enabled]);
+}
+
 function FieldShell({ block, editor, contentRef }: RenderProps) {
   const required = block.props.required as boolean;
   const editable = editor.isEditable as boolean;
+  const controlRef = useRef<HTMLDivElement>(null);
+  useShieldFromProseMirror(controlRef, !editable);
   return (
     <div className="group relative my-2 w-full rounded-md px-1 py-2" data-field-type={block.type}>
       {editable && (
@@ -93,7 +128,7 @@ function FieldShell({ block, editor, contentRef }: RenderProps) {
           </span>
         )}
       </div>
-      <div {...isolated}>
+      <div {...isolated} ref={controlRef}>
         <FieldControl block={block} editor={editor} />
       </div>
     </div>
@@ -101,8 +136,98 @@ function FieldShell({ block, editor, contentRef }: RenderProps) {
 }
 
 function FieldControl({ block, editor }: Pick<RenderProps, "block" | "editor">) {
-  // Ticket 07: `if (!editor.isEditable) return <PreviewControl .../>` goes here.
+  if (!editor.isEditable) return <PreviewControl block={block} />;
   return <EditControl block={block} editor={editor} />;
+}
+
+const realInput =
+  "w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring";
+
+// Real inputs inside the read-only editor. Answers go to the PreviewContext, never the document.
+function PreviewControl({ block }: { block: any }) {
+  const { answers, errors, setAnswer } = usePreview();
+  const id = block.id as string;
+  const type = block.type as FieldType;
+  const answer = answers[id];
+  const text = typeof answer === "string" ? answer : "";
+  const picked = Array.isArray(answer) ? answer : [];
+  const error = errors[id];
+  const options = type === "multipleChoice" || type === "checkboxes" || type === "dropdown"
+    ? parseOptions(block.props.options)
+    : [];
+  const common = {
+    id: `field-${id}`,
+    "aria-invalid": error ? true : undefined,
+    "aria-describedby": error ? `error-${id}` : undefined,
+    "data-field-input": type,
+  };
+
+  let control: ReactNode;
+  switch (type) {
+    case "longAnswer":
+      control = (
+        <textarea {...common} rows={4} className={realInput} placeholder={block.props.placeholder}
+          value={text} onChange={(e) => setAnswer(id, e.target.value)} />
+      );
+      break;
+    case "shortAnswer":
+    case "email":
+    case "number":
+      control = (
+        <input {...common} type="text" className={realInput} placeholder={block.props.placeholder}
+          inputMode={type === "number" ? "decimal" : type === "email" ? "email" : undefined}
+          autoComplete="off" value={text} onChange={(e) => setAnswer(id, e.target.value)} />
+      );
+      break;
+    case "dropdown":
+      control = (
+        <select {...common} className={realInput} value={text} onChange={(e) => setAnswer(id, e.target.value)}>
+          <option value="">{block.props.placeholder || "Select an option…"}</option>
+          {options.filter(Boolean).map((o, i) => (
+            <option key={i} value={o}>{o}</option>
+          ))}
+        </select>
+      );
+      break;
+    case "multipleChoice":
+      control = (
+        <div role="radiogroup" id={common.id} data-field-input={type} className="space-y-1.5">
+          {options.filter(Boolean).map((o, i) => (
+            <label key={i} className="flex items-center gap-2 text-sm">
+              <input type="radio" name={`field-${id}`} checked={text === o} onChange={() => setAnswer(id, o)} />
+              {o}
+            </label>
+          ))}
+        </div>
+      );
+      break;
+    case "checkboxes":
+      control = (
+        <div role="group" id={common.id} data-field-input={type} className="space-y-1.5">
+          {options.filter(Boolean).map((o, i) => (
+            <label key={i} className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={picked.includes(o)}
+                onChange={(e) => setAnswer(id, e.target.checked ? [...picked, o] : picked.filter((x) => x !== o))}
+              />
+              {o}
+            </label>
+          ))}
+        </div>
+      );
+      break;
+  }
+  return (
+    <>
+      {control}
+      {error && (
+        <p id={`error-${id}`} role="alert" data-field-error className="mt-1 text-sm text-red-500">
+          {error}
+        </p>
+      )}
+    </>
+  );
 }
 
 const standIn =
