@@ -43,6 +43,8 @@ bun db:seed         # optional: Demo account and sample forms (needs DATABASE_UR
 bun dev             # web on http://localhost:5173, API on http://localhost:3000
 ```
 
+The first page load after a fresh install can show a blank "Loading..." while Vite optimises dependencies; reload once.
+
 If you change `POSTGRES_PORT`, update the port in `DATABASE_URL` in `apps/server/.env` to match. `bun db:stop` / `bun db:down` stop the database.
 
 ### Seeding
