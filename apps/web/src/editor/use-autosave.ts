@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import { trpcClient } from "@/utils/trpc";
+import { queryClient, trpc, trpcClient } from "@/utils/trpc";
 
 import { createAutosaver, type Autosaver, type Patch, type SaveStatus } from "./autosave";
 
@@ -27,7 +27,11 @@ export function useAutosave(formId: string) {
 		window.addEventListener("beforeunload", warn);
 		return () => {
 			window.removeEventListener("beforeunload", warn);
-			void saver.flush(); // in-app navigation: save what is pending
+			// In-app navigation: save what is pending, then let pages that read the Form refetch it.
+			const hadChanges = saver.hasPending || saver.status === "saving";
+			void saver.flush().then(() => {
+				if (hadChanges) void queryClient.invalidateQueries({ queryKey: trpc.forms.pathKey() });
+			});
 			saver.dispose();
 			saverRef.current = null;
 		};

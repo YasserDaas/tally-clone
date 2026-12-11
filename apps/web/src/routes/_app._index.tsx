@@ -9,7 +9,7 @@ import {
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@tally-clone/ui/components/empty";
 import {
 	AlertDialog,
-	AlertDialogClose,
+	AlertDialogCancel,
 	AlertDialogContent,
 	AlertDialogDescription,
 	AlertDialogFooter,
@@ -24,6 +24,9 @@ import { toast } from "sonner";
 
 import { relativeTime } from "@/lib/relative-time";
 import { trpc } from "@/utils/trpc";
+import { pageTitle } from "@/lib/page-title";
+
+export const meta = () => pageTitle("Dashboard");
 
 export default function Dashboard() {
 	const navigate = useNavigate();
@@ -166,7 +169,7 @@ export default function Dashboard() {
 						“{toDelete?.title}” will be permanently deleted. This cannot be undone.
 					</AlertDialogDescription>
 					<AlertDialogFooter>
-						<AlertDialogClose render={<Button variant="outline" />}>Cancel</AlertDialogClose>
+						<AlertDialogCancel>Cancel</AlertDialogCancel>
 						<Button
 							variant="destructive"
 							disabled={remove.isPending}

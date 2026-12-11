@@ -1,14 +1,27 @@
+import {
+	AlertDialog,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogTitle
+} from "@tally-clone/ui/components/alert-dialog";
 import { Button } from "@tally-clone/ui/components/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@tally-clone/ui/components/empty";
 import { Skeleton } from "@tally-clone/ui/components/skeleton";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Trash2Icon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
+import { toast } from "sonner";
 
 import { FormHeader, shareUrl, type PublishState } from "@/components/form-header";
 import { formatAnswer } from "@/lib/format-answer";
 import { formatSubmittedAt } from "@/lib/format-submitted-at";
 import { trpc } from "@/utils/trpc";
+import { pageTitle } from "@/lib/page-title";
+
+export const meta = () => pageTitle("Submissions");
 
 export default function SubmissionsRoute() {
 	const { id = "" } = useParams();
@@ -60,6 +73,21 @@ function SubmissionsPage({ formId, initialState, fields, submissions }: Props) {
 		[initialState.publishedAt, initialState.hasUnpublishedChanges]
 	);
 	const count = submissions.length;
+	const queryClient = useQueryClient();
+	const [toDelete, setToDelete] = useState<string | null>(null);
+	const remove = useMutation(
+		trpc.submissions.delete.mutationOptions({
+			onSuccess: () => {
+				setToDelete(null);
+				toast.success("Submission deleted");
+				return Promise.all([
+					queryClient.invalidateQueries({ queryKey: trpc.submissions.list.queryKey({ formId }) }),
+					queryClient.invalidateQueries({ queryKey: trpc.forms.list.queryKey() })
+				]);
+			},
+			onError: (error) => toast.error(error.message)
+		})
+	);
 
 	const link = shareUrl(window.location.origin, formId);
 	return (
@@ -99,11 +127,14 @@ function SubmissionsPage({ formId, initialState, fields, submissions }: Props) {
 											{f.label}
 										</th>
 									))}
+									<th className="w-0 px-1 py-2">
+										<span className="sr-only">Actions</span>
+									</th>
 								</tr>
 							</thead>
 							<tbody>
 								{submissions.map((s) => (
-									<tr key={s.id} className="border-t" data-submission-row>
+									<tr key={s.id} className="group border-t" data-submission-row>
 										<td className="px-3 py-2 whitespace-nowrap">
 											{formatSubmittedAt(s.createdAt)}
 										</td>
@@ -112,6 +143,17 @@ function SubmissionsPage({ formId, initialState, fields, submissions }: Props) {
 												{formatAnswer(s.answers[f.id])}
 											</td>
 										))}
+										<td className="px-1 py-1 text-right">
+											<Button
+												variant="ghost"
+												size="icon-sm"
+												aria-label="Delete submission"
+												className="text-muted-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-destructive"
+												onClick={() => setToDelete(s.id)}
+											>
+												<Trash2Icon />
+											</Button>
+										</td>
 									</tr>
 								))}
 							</tbody>
@@ -119,6 +161,25 @@ function SubmissionsPage({ formId, initialState, fields, submissions }: Props) {
 					</div>
 				)}
 			</div>
+
+			<AlertDialog open={toDelete !== null} onOpenChange={(open) => !open && setToDelete(null)}>
+				<AlertDialogContent>
+					<AlertDialogTitle>Delete this submission?</AlertDialogTitle>
+					<AlertDialogDescription>
+						The submission will be permanently deleted. This cannot be undone.
+					</AlertDialogDescription>
+					<AlertDialogFooter>
+						<AlertDialogCancel>Cancel</AlertDialogCancel>
+						<Button
+							variant="destructive"
+							disabled={remove.isPending}
+							onClick={() => toDelete && remove.mutate({ id: toDelete })}
+						>
+							Delete
+						</Button>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
 		</div>
 	);
 }

@@ -1,25 +1,21 @@
 import { Button } from "@tally-clone/ui/components/button";
 import { Skeleton } from "@tally-clone/ui/components/skeleton";
-import { useQuery } from "@tanstack/react-query";
 import { ArrowLeftIcon } from "lucide-react";
 import { useMemo } from "react";
 import { Link, useParams } from "react-router";
 
 import { FormView } from "@/editor/form-view";
 import { usePreviewState } from "@/editor/preview-context";
-import { trpc } from "@/utils/trpc";
+import { useFreshForm } from "@/lib/use-fresh-form";
+import { pageTitle } from "@/lib/page-title";
+
+export const meta = () => pageTitle("Preview");
 
 export default function FormPreviewRoute() {
 	const { id = "" } = useParams();
-	const form = useQuery({
-		...trpc.forms.get.queryOptions({ id }),
-		staleTime: Infinity,
-		gcTime: 0,
-		refetchOnWindowFocus: false,
-		retry: false
-	});
+	const { form, isFresh } = useFreshForm(id);
 
-	if (form.isPending) {
+	if (!isFresh || form.isPending) {
 		return (
 			<div className="mx-auto w-full max-w-3xl px-4 py-10">
 				<Skeleton className="h-12 w-2/3" />
