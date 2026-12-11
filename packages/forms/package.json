@@ -1,0 +1,17 @@
+{
+	"name": "@tally-clone/forms",
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts",
+		"./*": "./src/*.ts"
+	},
+	"scripts": {
+		"check-types": "tsc --noEmit",
+		"test": "vitest run"
+	},
+	"devDependencies": {
+		"@tally-clone/config": "workspace:*",
+		"typescript": "catalog:",
+		"vitest": "^5.1.2"
+	}
+}

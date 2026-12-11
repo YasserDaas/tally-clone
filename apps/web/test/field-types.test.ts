@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { fieldBlockSchemas } from "@tally-clone/api/form-content";
 
-import { fieldTypes, hasPlaceholder, isChoiceType } from "../src/editor/field-types";
+import { fieldTypes, hasPlaceholder, isChoiceType } from "@tally-clone/forms/field-types";
 
 test("web Field types match the zod Field block types in packages/api", () => {
 	const zodTypes = fieldBlockSchemas.map((schema) => schema.shape.type.value);

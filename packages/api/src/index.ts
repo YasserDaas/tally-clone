@@ -1,8 +1,14 @@
 import { initTRPC, TRPCError } from "@trpc/server";
 
+import { BlockErrors } from "./block-errors";
 import type { Context } from "./context";
 
-export const t = initTRPC.context<Context>().create();
+export const t = initTRPC.context<Context>().create({
+	errorFormatter({ shape, error }) {
+		const blockErrors = error.cause instanceof BlockErrors ? error.cause.errors : undefined;
+		return { ...shape, data: { ...shape.data, blockErrors } };
+	}
+});
 
 export const router = t.router;
 

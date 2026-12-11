@@ -1,0 +1,6 @@
+{
+	"extends": "@tally-clone/config/tsconfig.base.json",
+	"compilerOptions": {
+		"noEmit": true
+	}
+}

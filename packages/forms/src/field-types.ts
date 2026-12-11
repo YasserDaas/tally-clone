@@ -1,7 +1,7 @@
 /**
  * The one list of Field block types on the web side. React-free: field-blocks.tsx, the slash menu
  * and validation.ts all derive from it. The zod mirror in packages/api/src/form-content.ts stays
- * separate (ADR-0002); test/field-types.test.ts keeps the two in step.
+ * separate (ADR-0002); apps/web/test/field-types.test.ts keeps the two in step.
  */
 
 export type FieldDescriptor = {

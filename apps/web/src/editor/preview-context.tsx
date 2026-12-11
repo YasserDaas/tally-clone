@@ -1,6 +1,12 @@
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 
-import { validateAnswers, type Answer, type Answers, type Errors, type ValidatableBlock } from "./validation";
+import {
+	validateAnswers,
+	type Answer,
+	type Answers,
+	type Errors,
+	type ValidatableBlock
+} from "@tally-clone/forms/validation";
 
 /**
  * Preview state (ADR-0003). Answers are keyed by block id and live here, never in the BlockNote
@@ -21,8 +27,8 @@ export function usePreview(): PreviewState {
 }
 
 /**
- * Owns a Preview's answers, errors and submitted notice. Changing an answer clears that block's
- * error and the notice; `submit` validates the document's Field blocks.
+ * Owns a Form's answers, errors and submitted notice (Preview and Public link). Changing an answer
+ * clears that block's error and the notice; `validate` checks the document's Field blocks.
  */
 export function usePreviewState(content: unknown[]) {
 	const [answers, setAnswers] = useState<Answers>({});
@@ -37,12 +43,23 @@ export function usePreviewState(content: unknown[]) {
 
 	const state = useMemo(() => ({ answers, errors, setAnswer }), [answers, errors, setAnswer]);
 
-	const submit = () => {
+	/** Runs the shared validation, shows its errors, and says whether the answers are valid. */
+	const validate = () => {
 		// Stored content is validated by the API schema (packages/api/src/form-content.ts).
 		const found = validateAnswers(content as ValidatableBlock[], answers);
 		setErrors(found);
-		setSubmitted(Object.keys(found).length === 0);
+		return Object.keys(found).length === 0;
 	};
 
-	return { state, submit, submitted, hasErrors: Object.keys(errors).length > 0 };
+	const submit = () => setSubmitted(validate());
+
+	return {
+		state,
+		submit,
+		validate,
+		/** Shows errors that came back from the server, per block id. */
+		setServerErrors: setErrors,
+		submitted,
+		hasErrors: Object.keys(errors).length > 0
+	};
 }

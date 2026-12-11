@@ -2,7 +2,7 @@ import { insertOrUpdateBlockForSlashMenu, type PropSchema } from "@blocknote/cor
 import { createReactBlockSpec } from "@blocknote/react";
 import { useEffect, useRef, type ReactNode } from "react";
 
-import { describeField, fieldTypes, isChoiceType, type FieldType } from "./field-types";
+import { describeField, fieldTypes, isChoiceType, type FieldType } from "@tally-clone/forms/field-types";
 import { usePreview } from "./preview-context";
 import type { FormEditorInstance } from "./schema";
 import { addOptionAfter, encodeOptions, parseOptions, removeOption, setOption } from "./options";
