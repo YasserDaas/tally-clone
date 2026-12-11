@@ -10,3 +10,7 @@ Blocked by: 08
 ## Done when
 
 - The final build is deployed and the README matches what is live.
+
+## Comments
+
+README written on `tally-mvp` (merge e8f9bf2), commands verified from a fresh clone. Open: fill in `<LIVE_URL>` and `<DEMO_PASSWORD>` and do the final deploy.

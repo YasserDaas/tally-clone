@@ -1,6 +1,6 @@
 # 05: Editor page with autosave
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: 04
 
 ## What to do
@@ -13,3 +13,7 @@ Blocked by: 04
 ## Done when
 
 - Edit, reload, and the changes persist. Fast typing doesn't send a request on every keystroke.
+
+## Comments
+
+Resolved on `tally-mvp` (merge edd17f2). Edits persist across reload; ~70 keystrokes produced 2 saves.

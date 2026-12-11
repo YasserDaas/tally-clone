@@ -14,3 +14,7 @@ ADR: docs/adr/0001-single-origin-railway-service.md
 
 - Sign-up and sign-in work on the live `*.up.railway.app` URL in Chrome and Safari.
 - Deep-linking to an SPA route (e.g. `/sign-in`) and reloading returns the app, not a 404.
+
+## Comments
+
+Code done on `tally-mvp` (merge c6d4f2a): Dockerfile builds web, Hono serves SPA with index.html fallback, migrations run on container start, verified locally with the prod image. Wizard: `scripts/railway-setup.sh`. Open: human creates the Railway project + secrets and checks sign-up/sign-in and /sign-in reload on the live URL in Chrome and Safari.

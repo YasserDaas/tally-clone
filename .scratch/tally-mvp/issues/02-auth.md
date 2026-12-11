@@ -1,6 +1,6 @@
 # 02: Email + password auth
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: 01
 
 ## What to do
@@ -13,3 +13,7 @@ Blocked by: 01
 
 - A user can sign up, reload and stay signed in, then sign out.
 - A Vitest test: a protected procedure without a session returns UNAUTHORIZED.
+
+## Comments
+
+Resolved on `tally-mvp` (merge eedee2f). Sign-up/reload/sign-out checked in the browser; UNAUTHORIZED Vitest test passes.

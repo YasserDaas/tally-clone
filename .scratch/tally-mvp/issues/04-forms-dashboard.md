@@ -1,6 +1,6 @@
 # 04: Forms table, CRUD and dashboard
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: 02
 ADR: docs/adr/0002-form-content-as-jsonb.md
 
@@ -14,3 +14,7 @@ ADR: docs/adr/0002-form-content-as-jsonb.md
 ## Done when
 
 - Vitest: CRUD, duplicate, rejection of invalid content, and user A cannot get/update/delete user B's Form.
+
+## Comments
+
+Resolved on `tally-mvp` (merge 92330bc). CRUD, duplicate, invalid-content and cross-user ownership tests pass.
