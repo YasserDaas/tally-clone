@@ -6,7 +6,6 @@ import { and, count, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { formContentSchema } from "../form-content";
-import { idPrefixRange } from "../form-lookup";
 import { protectedProcedure, router } from "../index";
 
 const formId = z.object({ id: z.uuid() });
@@ -20,18 +19,23 @@ const withPublishState = <T extends { publishedAt: Date | null; updatedAt: Date 
 	hasUnpublishedChanges: form.publishedAt !== null && form.updatedAt > form.publishedAt
 });
 
-/** The public id is the first 8 hex characters of the uuid, so a new uuid must not share one. */
-async function newFormId(ctx: { db: Database; generateId?: () => string }) {
+/**
+ * Inserts a Form under a fresh uuid. The public id is the uuid's first 8 hex characters (ADR-0004),
+ * kept unique by the `forms_id_prefix_idx` index. A taken prefix makes the insert a no-op, and a new
+ * uuid is drawn; the index decides atomically, so concurrent inserts cannot share a prefix.
+ */
+async function insertForm(
+	ctx: { db: Database; generateId?: () => string },
+	values: Omit<typeof forms.$inferInsert, "id">
+) {
 	const generate = ctx.generateId ?? (() => crypto.randomUUID());
 	for (let attempt = 0; attempt < 20; attempt++) {
-		const id = generate();
-		const prefix = id.slice(0, 8);
-		const [taken] = await ctx.db
-			.select({ id: forms.id })
-			.from(forms)
-			.where(idPrefixRange(prefix))
-			.limit(1);
-		if (!taken) return id;
+		const [form] = await ctx.db
+			.insert(forms)
+			.values({ ...values, id: generate() })
+			.onConflictDoNothing()
+			.returning();
+		if (form) return form;
 	}
 	throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Could not allocate a Form id" });
 }
@@ -67,15 +71,11 @@ export const formsRouter = router({
 	create: protectedProcedure
 		.input(z.object({ title: titleSchema.optional() }))
 		.mutation(async ({ ctx, input }) => {
-			const [form] = await ctx.db
-				.insert(forms)
-				.values({
-					id: await newFormId(ctx),
-					ownerId: ctx.session.user.id,
-					title: input.title ?? "Untitled form"
-				})
-				.returning();
-			return withPublishState(form!);
+			const form = await insertForm(ctx, {
+				ownerId: ctx.session.user.id,
+				title: input.title ?? "Untitled form"
+			});
+			return withPublishState(form);
 		}),
 
 	update: protectedProcedure
@@ -136,15 +136,11 @@ export const formsRouter = router({
 			.from(forms)
 			.where(and(eq(forms.id, input.id), eq(forms.ownerId, ctx.session.user.id)));
 		if (!source) throw notFound();
-		const [copy] = await ctx.db
-			.insert(forms)
-			.values({
-				id: await newFormId(ctx),
-				ownerId: ctx.session.user.id,
-				title: `Copy of ${source.title}`.slice(0, 200),
-				content: source.content
-			})
-			.returning();
-		return withPublishState(copy!);
+		const copy = await insertForm(ctx, {
+			ownerId: ctx.session.user.id,
+			title: `Copy of ${source.title}`.slice(0, 200),
+			content: source.content
+		});
+		return withPublishState(copy);
 	})
 });

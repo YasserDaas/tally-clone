@@ -1,0 +1,45 @@
+{
+	"type": "diff",
+	"version": "10",
+	"dialect": "postgres",
+	"id": "ce1067bb-1fd7-4566-9c78-a7552c2ac1fc",
+	"prevIds": ["56616696-8839-4415-ad30-95f0a1568ef6"],
+	"footprints": [
+		{
+			"statementType": "create_index",
+			"statementTarget": ["index", "public", "forms", "forms_id_prefix_idx"],
+			"writes": [
+				"s|idx|public.forms_id_prefix_idx",
+				"n|idx|public.forms_id_prefix_idx",
+				"e|idx|public.forms_id_prefix_idx",
+				"n|rel|public.forms_id_prefix_idx"
+			],
+			"reads": ["n|tbl|public.forms", "n|sch|public"]
+		}
+	],
+	"deltas": [
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "forms",
+				"name": "forms_id_prefix_idx",
+				"nameExplicit": true,
+				"columns": [
+					{
+						"value": "left(\"id\"::text, 8)",
+						"isExpression": true,
+						"asc": true,
+						"nullsFirst": false,
+						"opclass": null
+					}
+				],
+				"isUnique": true,
+				"where": null,
+				"with": "",
+				"method": "btree",
+				"entityType": "indexes"
+			}
+		}
+	]
+}
