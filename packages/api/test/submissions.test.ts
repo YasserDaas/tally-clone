@@ -131,3 +131,84 @@ describe("submissions.create", () => {
 		expect(await rowsOf(form.id)).toHaveLength(0);
 	});
 });
+
+describe("submissions.list", () => {
+	it("returns columns from the snapshot, not the draft", async () => {
+		const { owner, form, shortId } = await publishedForm();
+		await owner.forms.update({
+			id: form.id,
+			content: [textField("draftOnly", "shortAnswer"), ...content]
+		});
+		await (await callerFor()).submissions.create({ shortId, answers: { name: "Ada" } });
+
+		const { fields } = await owner.submissions.list({ formId: form.id });
+		expect(fields).toEqual([
+			{ id: "name", label: "name", type: "shortAnswer" },
+			{ id: "mail", label: "mail", type: "email" },
+			{ id: "age", label: "age", type: "number" },
+			{ id: "plan", label: "plan", type: "multipleChoice" },
+			{ id: "tags", label: "tags", type: "checkboxes" }
+		]);
+	});
+
+	it("returns no columns for a Form that was never published", async () => {
+		const { headers } = await signUpUser();
+		const owner = await callerFor(headers);
+		const form = await owner.forms.create({});
+		expect(await owner.submissions.list({ formId: form.id })).toEqual({ fields: [], submissions: [] });
+	});
+
+	it("returns Submissions newest first with their answers", async () => {
+		const { owner, form, shortId } = await publishedForm();
+		const anonymous = await callerFor();
+		await anonymous.submissions.create({ shortId, answers: { name: "first" } });
+		await anonymous.submissions.create({ shortId, answers: { name: "second", tags: ["a", "b"] } });
+		await anonymous.submissions.create({ shortId, answers: { name: "third" } });
+
+		const { submissions: list } = await owner.submissions.list({ formId: form.id });
+		expect(list.map((s) => s.answers.name)).toEqual(["third", "second", "first"]);
+		expect(list[1]!.answers.tags).toEqual(["a", "b"]);
+		expect(list[0]!.createdAt).toBeInstanceOf(Date);
+		expect(list[0]!.id).toEqual(expect.any(String));
+	});
+
+	it("drops the column of a Field block removed from the snapshot", async () => {
+		const { owner, form, shortId } = await publishedForm();
+		await (await callerFor()).submissions.create({ shortId, answers: { name: "Ada", plan: "pro" } });
+		await owner.forms.update({ id: form.id, content: [textField("name", "shortAnswer", true)] });
+		await owner.forms.publish({ id: form.id });
+
+		const result = await owner.submissions.list({ formId: form.id });
+		expect(result.fields.map((f) => f.id)).toEqual(["name"]);
+	});
+
+	it("does not let another user list the Submissions", async () => {
+		const { form } = await publishedForm();
+		const { headers } = await signUpUser();
+		const other = await callerFor(headers);
+		await expect(other.submissions.list({ formId: form.id })).rejects.toMatchObject({
+			code: "NOT_FOUND"
+		});
+	});
+
+	it("requires a session", async () => {
+		const { form } = await publishedForm();
+		await expect((await callerFor()).submissions.list({ formId: form.id })).rejects.toMatchObject({
+			code: "UNAUTHORIZED"
+		});
+	});
+});
+
+describe("forms.list submission counts", () => {
+	it("counts each Form's own Submissions", async () => {
+		const { owner, form, shortId } = await publishedForm();
+		const empty = await owner.forms.create({ title: "Empty" });
+		const anonymous = await callerFor();
+		await anonymous.submissions.create({ shortId, answers: { name: "a" } });
+		await anonymous.submissions.create({ shortId, answers: { name: "b" } });
+
+		const list = await owner.forms.list();
+		expect(list.find((f) => f.id === form.id)!.submissionCount).toBe(2);
+		expect(list.find((f) => f.id === empty.id)!.submissionCount).toBe(0);
+	});
+});

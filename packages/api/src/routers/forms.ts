@@ -1,7 +1,8 @@
 import { forms } from "@tally-clone/db/schema/forms";
+import { submissions } from "@tally-clone/db/schema/submissions";
 import type { Database } from "@tally-clone/db";
 import { TRPCError } from "@trpc/server";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, count, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { formContentSchema } from "../form-content";
@@ -43,10 +44,13 @@ export const formsRouter = router({
 				title: forms.title,
 				createdAt: forms.createdAt,
 				updatedAt: forms.updatedAt,
-				publishedAt: forms.publishedAt
+				publishedAt: forms.publishedAt,
+				submissionCount: count(submissions.id)
 			})
 			.from(forms)
+			.leftJoin(submissions, eq(submissions.formId, forms.id))
 			.where(eq(forms.ownerId, ctx.session.user.id))
+			.groupBy(forms.id)
 			.orderBy(desc(forms.updatedAt));
 		return rows.map(withPublishState);
 	}),
