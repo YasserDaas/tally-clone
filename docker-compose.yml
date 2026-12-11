@@ -5,9 +5,6 @@ services:
         build:
             context: .
             dockerfile: apps/server/Dockerfile
-            secrets:
-                - web_env
-                - server_env
         init: true
         ports:
             - "3000:3000"
@@ -52,10 +49,3 @@ services:
 
 volumes:
     tally-clone_postgres_data:
-
-# BuildKit makes these available only while install/build commands run.
-secrets:
-    web_env:
-        file: apps/web/.env
-    server_env:
-        file: apps/server/.env

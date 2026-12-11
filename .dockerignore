@@ -21,8 +21,8 @@ Dockerfile
 **/Dockerfile
 docker-compose.yml
 
-# Env value files stay out of COPY layers; runtime env comes from compose env_file,
-# build-time configuration uses BuildKit secrets; public values use build args
+# Env value files stay out of COPY layers; runtime env comes from compose env_file
+# (locally) or service variables (Railway). The build itself needs no env values.
 **/.env
 **/.env.*
 !**/.env.example
