@@ -1,6 +1,6 @@
 # 11: Publish and unpublish a Form
 
-Status: needs-triage
+Status: resolved
 Blocked by: none (replaces part of 10)
 ADR: docs/adr/0004-publishing-snapshots-the-form.md
 
@@ -29,3 +29,7 @@ ADR: docs/adr/0004-publishing-snapshots-the-form.md
     - a duplicate is unpublished
 
 ## Comments
+
+- Built: migration `20261211135414_sturdy_sunspot` (3 nullable snapshot columns), `forms.publish`/`unpublish` (owner-only, NOT_FOUND for others), `publishedAt` + `hasUnpublishedChanges` on get/list/create/update/duplicate results, prefix guard via an optional `generateId` on the tRPC context (default `crypto.randomUUID`), shared `FormHeader` (apps/web/src/components/form-header.tsx) used by the Editor, Published/Draft badge on the dashboard. Tests: packages/api/test/publishing.test.ts.
+- Deviation: `forms.update` and `publish` now stamp times with SQL `now()` instead of a JS Date, so `updated_at > published_at` compares same-clock values.
+- Not verified: the UI was not exercised in a browser (typecheck, lint and unit tests only). Copy share link points at `/f/<8 chars>`, which ticket 12 will serve.

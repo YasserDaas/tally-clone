@@ -31,7 +31,7 @@ export async function signUpUser() {
 }
 
 /** tRPC caller whose context mirrors the server's createContext for the given request headers. */
-export async function callerFor(headers?: Headers) {
+export async function callerFor(headers?: Headers, generateId?: () => string) {
 	const session = headers ? await auth.api.getSession({ headers }) : null;
-	return appRouter.createCaller({ db, session });
+	return appRouter.createCaller({ db, session, generateId });
 }
