@@ -1,0 +1,41 @@
+import { useEffect, useRef, useState } from "react";
+
+import { trpcClient } from "@/utils/trpc";
+
+import { createAutosaver, type Autosaver, type Patch, type SaveStatus } from "./autosave";
+
+/** Debounced autosave of a Form's title/content through `forms.update`. */
+export function useAutosave(formId: string) {
+  const [state, setState] = useState<{ status: SaveStatus; error: string | null }>({
+    status: "idle",
+    error: null,
+  });
+  const saverRef = useRef<Autosaver | null>(null);
+
+  useEffect(() => {
+    const saver = createAutosaver({
+      save: (patch) => trpcClient.forms.update.mutate({ id: formId, ...patch }),
+      onStatusChange: (status, error) => setState({ status, error }),
+    });
+    saverRef.current = saver;
+
+    const warn = (e: BeforeUnloadEvent) => {
+      if (saver.status === "saving" || saver.status === "error" || saver.hasPending) {
+        e.preventDefault();
+      }
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => {
+      window.removeEventListener("beforeunload", warn);
+      void saver.flush(); // in-app navigation: save what is pending
+      saver.dispose();
+      saverRef.current = null;
+    };
+  }, [formId]);
+
+  return {
+    ...state,
+    update: (patch: Patch) => saverRef.current?.update(patch),
+    retry: () => void saverRef.current?.retry(),
+  };
+}

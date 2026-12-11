@@ -11,11 +11,14 @@
     "env:generate": "varlock codegen"
   },
   "dependencies": {
-    "@tally-clone/api": "workspace:*",
-    "@tally-clone/ui": "workspace:*",
+    "@blocknote/core": "^0.57.1",
+    "@blocknote/react": "^0.57.1",
+    "@blocknote/shadcn": "^0.57.1",
     "@react-router/fs-routes": "^8.5.1",
     "@react-router/node": "^8.5.1",
     "@react-router/serve": "^8.5.1",
+    "@tally-clone/api": "workspace:*",
+    "@tally-clone/ui": "workspace:*",
     "@tanstack/react-form": "^1.33.5",
     "@tanstack/react-query": "^5.108.7",
     "@trpc/client": "catalog:",
