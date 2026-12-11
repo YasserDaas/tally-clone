@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("sign up, build a Form, persist it, and see a required error in Preview", async ({ page }) => {
+test("sign up, build a Form, preview it, publish it, and see a Submission", async ({ page, browser }) => {
 	const email = `smoke-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
 
 	// Sign up
@@ -48,4 +48,29 @@ test("sign up, build a Form, persist it, and see a required error in Preview", a
 	await page.waitForURL(`${editorUrl}/preview`);
 	await page.locator("[data-preview-submit]").click();
 	await expect(page.locator("[data-field-error]")).toHaveText("This field is required");
+	// Publish from the Editor
+	await page.goto(editorUrl);
+	await page.getByRole("button", { name: "Publish", exact: true }).click();
+	await expect(page.getByRole("button", { name: "Unpublish" })).toBeVisible();
+
+	// A logged-out visitor fills in the Public link and sees the thank-you screen
+	const publicUrl = new URL(`/f/${editorUrl.split("/").pop()!.slice(0, 8)}`, editorUrl).toString();
+	const visitor = await browser.newContext();
+	const publicPage = await visitor.newPage();
+	await publicPage.goto(publicUrl);
+	await publicPage.locator("input[type=text]").first().fill("Ada Lovelace");
+	await publicPage.getByRole("button", { name: "Submit" }).click();
+	await expect(publicPage.getByText("Thanks! Your response was submitted.")).toBeVisible();
+	await visitor.close();
+
+	// Back as the owner, the answer is a row in Submissions
+	await page.goto(`${editorUrl}/submissions`);
+	await expect(page.locator("[data-submissions-heading]")).toHaveText("1 submission");
+	await expect(page.getByRole("columnheader", { name: "Your name" })).toBeVisible();
+	await expect(page.locator("[data-submission-row]")).toHaveCount(1);
+	await expect(page.locator("[data-submission-row]")).toContainText("Ada Lovelace");
+
+	// The dashboard shows the count
+	await page.goto("/");
+	await expect(page.locator("[data-submission-count]")).toHaveText("1 submission");
 });

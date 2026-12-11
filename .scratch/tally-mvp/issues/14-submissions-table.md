@@ -1,6 +1,6 @@
 # 14: Owner sees each Form's Submissions
 
-Status: needs-triage
+Status: resolved
 Blocked by: 13
 ADR: docs/adr/0004-publishing-snapshots-the-form.md
 
@@ -34,3 +34,5 @@ ADR: docs/adr/0004-publishing-snapshots-the-form.md
     - back as the owner, the answer appears as a row in Submissions
 
 ## Comments
+
+- `submissions.list` (owner-only, NOT_FOUND for other users) returns snapshot Field columns (labels from inline content) and every Submission newest first; `forms.list` adds `submissionCount` via a left join + group by. Web: `/forms/:id/submissions` (file `_app.forms.$id_.submissions.tsx`), Submissions tab in `FormHeader`, pure formatters `formatSubmittedAt` and `formatAnswer` with unit tests, count on the dashboard. Smoke test extended end to end and passing against a source-built server.

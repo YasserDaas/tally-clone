@@ -16,8 +16,8 @@ export type PublishState = {
 
 type Props = {
 	formId: string;
-	/** Which tab is active. Ticket 14 adds `"submissions"`. */
-	tab: "edit";
+	/** Which tab is active. */
+	tab: "edit" | "submissions";
 	publishState: PublishState;
 	onPublishStateChange: (state: PublishState) => void;
 	/** Disables Publish, e.g. while an autosave is in flight. */
@@ -28,7 +28,7 @@ type Props = {
 
 export const shareUrl = (origin: string, formId: string) => `${origin}/f/${formId.slice(0, 8)}`;
 
-/** Header shared by the Editor (and, from ticket 14, the Submissions page). */
+/** Header shared by the Editor and the Submissions page. */
 export function FormHeader({
 	formId,
 	tab,
@@ -85,6 +85,14 @@ export function FormHeader({
 						render={<Link to={`/forms/${formId}`} />}
 					>
 						Edit
+					</Button>
+					<Button
+						variant={tab === "submissions" ? "secondary" : "ghost"}
+						size="sm"
+						aria-current={tab === "submissions" ? "page" : undefined}
+						render={<Link to={`/forms/${formId}/submissions`} />}
+					>
+						Submissions
 					</Button>
 				</nav>
 			</div>

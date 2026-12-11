@@ -25,9 +25,11 @@ Design decisions are recorded as ADRs:
 
 Terms are defined in [GLOSSARY.md](GLOSSARY.md).
 
-## What comes next
+## Publishing and Submissions
 
-A public share link (`/f/:id`) so anyone can fill in a form without logging in, stored submissions, and a responses table per form. Preview already renders the real inputs, so this mostly adds a submit endpoint and storage.
+- **Publish**: the Editor header has Publish and Unpublish. Publishing snapshots the title and content (ADR-0004), so later edits stay drafts ("Unpublished changes") until you publish again.
+- **Public link** (`/f/:id`): anyone can fill in a Published form without logging in. Answers are validated against the snapshot, and the respondent sees a thank-you screen.
+- **Submissions** (`/forms/:id/submissions`): a table per form, newest first, with Submitted at (your local time) and one column per Field block of the snapshot. The dashboard shows each form's submission count.
 
 ## Run locally
 

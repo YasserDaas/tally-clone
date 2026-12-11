@@ -33,7 +33,7 @@ Budget: **1–2 days**. Prefer a narrow scope that is finished well over a broad
 
 Payments, OAuth, magic links, file upload, date, rating, signature, conditional logic, multi-page forms, analytics, email notifications.
 
-### Stretch (only after the live deploy works)
+### Stretch (only after the live deploy works) — done (tickets 11-14)
 
 Public share link `/f/:id` (no login) → stored submissions → a responses table per form in the dashboard. It reuses the Preview rendering with a real submit.
 

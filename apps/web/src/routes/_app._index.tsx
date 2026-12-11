@@ -110,7 +110,11 @@ export default function Dashboard() {
 											className="text-muted-foreground text-xs"
 											title={new Date(form.updatedAt).toLocaleString()}
 										>
-											Edited {relativeTime(form.updatedAt)}
+											Edited {relativeTime(form.updatedAt)} ·{" "}
+											<span data-submission-count>
+												{form.submissionCount}{" "}
+												{form.submissionCount === 1 ? "submission" : "submissions"}
+											</span>
 										</div>
 									</Link>
 									<Button
