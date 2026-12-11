@@ -26,7 +26,7 @@ function slashMenuItems(editor: FormEditorInstance, query: string) {
 type Props = {
   /** Stored `forms.content`; read once when the editor mounts. */
   initialContent: unknown[];
-  /** false mounts the same document read-only (Preview, ticket 07). */
+  /** false mounts the same document read-only (Preview). */
   editable?: boolean;
   onChange?: (content: unknown[]) => void;
 };

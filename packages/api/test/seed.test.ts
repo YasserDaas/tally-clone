@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 
 import { fieldBlockSchemas, formContentSchema } from "../src/form-content";
+import { sampleForms } from "../src/seed/forms";
 import { seedDemo } from "../src/seed/index";
 import { auth, db } from "./helpers";
 
@@ -50,5 +51,13 @@ describe("seedDemo", () => {
     expect(await db.select().from(forms).where(eq(forms.ownerId, first.userId))).toHaveLength(
       first.forms.length,
     );
+  });
+});
+
+describe("sampleForms", () => {
+  it("every sample Form parses with the content schema", () => {
+    for (const form of sampleForms) {
+      expect(formContentSchema.safeParse(form.content).success, form.title).toBe(true);
+    }
   });
 });

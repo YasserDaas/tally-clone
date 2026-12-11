@@ -54,3 +54,18 @@ describe("formContentSchema: Field blocks", () => {
     expect(formContentSchema.safeParse([block(type, props)]).success).toBe(false);
   });
 });
+
+describe("formContentSchema: Content blocks", () => {
+  const content = (type: string) => ({ id: `${type}-1`, type, props: {}, content: [], children: [] });
+
+  it.each(["paragraph", "heading"])("accepts a %s", (type) => {
+    expect(formContentSchema.safeParse([content(type)]).success).toBe(true);
+  });
+
+  it.each(["divider", "bulletListItem", "numberedListItem", "checkListItem", "quote", "image"])(
+    "rejects %s, which the editor does not support",
+    (type) => {
+      expect(formContentSchema.safeParse([content(type)]).success).toBe(false);
+    },
+  );
+});
