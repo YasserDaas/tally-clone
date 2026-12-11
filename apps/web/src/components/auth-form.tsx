@@ -72,41 +72,43 @@ export function AuthForm({ mode }: { mode: Mode }) {
 	}
 
 	return (
-		<Card className="mx-auto mt-16 w-full max-w-sm">
-			<CardHeader>
-				<CardTitle>{c.title}</CardTitle>
-				<CardDescription>{c.description}</CardDescription>
-			</CardHeader>
-			<CardContent>
-				<form onSubmit={onSubmit} noValidate className="space-y-4">
-					{mode === "sign-up" && (
-						<Field id="name" label="Name" error={errors.name} autoComplete="name" />
-					)}
-					<Field id="email" label="Email" type="email" error={errors.email} autoComplete="email" />
-					<Field
-						id="password"
-						label="Password"
-						type="password"
-						error={errors.password}
-						autoComplete={mode === "sign-in" ? "current-password" : "new-password"}
-					/>
-					{errors.form && (
-						<p role="alert" className="text-sm text-destructive">
-							{errors.form}
-						</p>
-					)}
-					<Button type="submit" className="w-full" disabled={pending}>
-						{pending ? "Please wait..." : c.submit}
-					</Button>
-				</form>
-				<p className="mt-4 text-center text-sm text-muted-foreground">
-					{c.switchText}{" "}
-					<Link to={c.switchTo} className="text-foreground underline underline-offset-4">
-						{c.switchLink}
-					</Link>
-				</p>
-			</CardContent>
-		</Card>
+		<main className="px-4">
+			<Card className="mx-auto mt-16 w-full max-w-sm">
+				<CardHeader>
+					<CardTitle>{c.title}</CardTitle>
+					<CardDescription>{c.description}</CardDescription>
+				</CardHeader>
+				<CardContent>
+					<form onSubmit={onSubmit} noValidate className="space-y-4">
+						{mode === "sign-up" && (
+							<Field id="name" label="Name" error={errors.name} autoComplete="name" />
+						)}
+						<Field id="email" label="Email" type="email" error={errors.email} autoComplete="email" />
+						<Field
+							id="password"
+							label="Password"
+							type="password"
+							error={errors.password}
+							autoComplete={mode === "sign-in" ? "current-password" : "new-password"}
+						/>
+						{errors.form && (
+							<p role="alert" className="text-sm text-destructive">
+								{errors.form}
+							</p>
+						)}
+						<Button type="submit" className="w-full" disabled={pending}>
+							{pending ? "Please wait..." : c.submit}
+						</Button>
+					</form>
+					<p className="mt-4 text-center text-sm text-muted-foreground">
+						{c.switchText}{" "}
+						<Link to={c.switchTo} className="text-foreground underline underline-offset-4">
+							{c.switchLink}
+						</Link>
+					</p>
+				</CardContent>
+			</Card>
+		</main>
 	);
 }
 
