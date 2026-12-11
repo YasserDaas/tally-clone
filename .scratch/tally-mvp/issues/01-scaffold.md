@@ -1,6 +1,6 @@
 # 01: Scaffold the monorepo
 
-Status: ready-for-agent
+Status: resolved
 Spec: ../spec.md
 
 ## What to do
@@ -14,3 +14,7 @@ Spec: ../spec.md
 
 - `bun dev` serves the web app, and calling a tRPC health procedure through the proxy succeeds.
 - `bun run build` and `oxlint` pass.
+
+## Comments
+
+Resolved on integration branch `tally-mvp` (merge 69f9a5f). Build, oxlint and the dev-proxy health check pass.

@@ -1,6 +1,6 @@
 # 07: Preview
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: 06
 ADR: docs/adr/0003-preview-on-readonly-blocknote.md
 
@@ -15,3 +15,7 @@ ADR: docs/adr/0003-preview-on-readonly-blocknote.md
 ## Done when
 
 - Every input type can be filled in and keeps its value. A required empty field blocks submit with an inline error. Typing in Preview never changes the saved Form.
+
+## Comments
+
+Resolved on `tally-mvp` (merge 5b8489a). All inputs fillable, required/format errors inline, saved Form byte-identical after preview.

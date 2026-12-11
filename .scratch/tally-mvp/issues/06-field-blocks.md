@@ -1,6 +1,6 @@
 # 06: Field blocks
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: 05
 
 ## What to do
@@ -19,3 +19,7 @@ Finish the zod content schema so it matches these block specs exactly.
 
 - Every type can be inserted, configured and reloaded with its configuration intact.
 - Vitest: the schema accepts every Field block with valid props and rejects bad ones (e.g. a choice block with no options).
+
+## Comments
+
+Resolved on `tally-mvp` (merge 88adf8e). All 7 Field blocks insert, configure and reload intact; schema tests pass.

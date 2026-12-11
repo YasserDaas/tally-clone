@@ -11,3 +11,7 @@ Blocked by: 07, 03
 ## Done when
 
 - The smoke test passes locally and against the live URL. The live DB is seeded.
+
+## Comments
+
+Local half done on `tally-mvp` (merge 38d431c): `bun db:seed` (idempotent, any DATABASE_URL) and Playwright smoke in apps/e2e (BASE_URL configurable), passing against dev and the prod image. Open: seed the live DB with a non-default DEMO_PASSWORD and run the smoke test with BASE_URL=<live url>.
