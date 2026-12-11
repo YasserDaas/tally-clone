@@ -1,61 +1,61 @@
 name: tally-clone
 
 services:
-  server:
-    build:
-      context: .
-      dockerfile: apps/server/Dockerfile
-      secrets:
-        - web_env
-        - server_env
-    init: true
-    ports:
-      - "3000:3000"
-    env_file:
-      - path: apps/server/.env
-        required: false
-    environment:
-      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-password}@postgres:5432/tally-clone
-    healthcheck:
-      test:
-        [
-          "CMD",
-          "bun",
-          "-e",
-          "fetch('http://localhost:3000/healthz').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
-        ]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
-    depends_on:
-      postgres:
-        condition: service_healthy
-    restart: unless-stopped
+    server:
+        build:
+            context: .
+            dockerfile: apps/server/Dockerfile
+            secrets:
+                - web_env
+                - server_env
+        init: true
+        ports:
+            - "3000:3000"
+        env_file:
+            - path: apps/server/.env
+              required: false
+        environment:
+            DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-password}@postgres:5432/tally-clone
+        healthcheck:
+            test:
+                [
+                    "CMD",
+                    "bun",
+                    "-e",
+                    "fetch('http://localhost:3000/healthz').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+                ]
+            interval: 10s
+            timeout: 5s
+            retries: 5
+            start_period: 10s
+        depends_on:
+            postgres:
+                condition: service_healthy
+        restart: unless-stopped
 
-  postgres:
-    image: postgres:18
-    environment:
-      POSTGRES_DB: tally-clone
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
-    ports:
-      - "${POSTGRES_PORT:-5432}:5432"
-    volumes:
-      - tally-clone_postgres_data:/var/lib/postgresql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    restart: unless-stopped
+    postgres:
+        image: postgres:18
+        environment:
+            POSTGRES_DB: tally-clone
+            POSTGRES_USER: postgres
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
+        ports:
+            - "${POSTGRES_PORT:-5432}:5432"
+        volumes:
+            - tally-clone_postgres_data:/var/lib/postgresql
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U postgres"]
+            interval: 10s
+            timeout: 5s
+            retries: 5
+        restart: unless-stopped
 
 volumes:
-  tally-clone_postgres_data:
+    tally-clone_postgres_data:
 
 # BuildKit makes these available only while install/build commands run.
 secrets:
-  web_env:
-    file: apps/web/.env
-  server_env:
-    file: apps/server/.env
+    web_env:
+        file: apps/web/.env
+    server_env:
+        file: apps/server/.env

@@ -1,9 +1,5 @@
 {
-	"ignorePatterns": [
-		".agents",
-		".claude",
-		"skills-lock.json"
-	],
+	"ignorePatterns": [".agents", ".claude", "skills-lock.json"],
 	"useTabs": true,
 	"tabWidth": 4,
 	"printWidth": 110,

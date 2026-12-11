@@ -8,6 +8,7 @@ Blocked by: 05
 Custom BlockNote blocks (`createReactBlockSpec`) for: short answer, long answer, email, number, multiple choice, checkboxes, dropdown. All appear in the `/` menu under an "Inputs" group.
 
 Edit-mode behaviour (from the spec):
+
 - Label = inline content, typed directly.
 - Placeholder = typed into the greyed stand-in input (a prop).
 - Options = editable rows inside the block. Enter adds one; Backspace on an empty row removes it.

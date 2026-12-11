@@ -23,10 +23,10 @@ Budget: **1–2 days**. Prefer a narrow scope that is finished well over a broad
 - **Demo account**: seeded user with 2–3 sample forms that use every block type.
 - **Dashboard**: list your Forms (title, last edited), with Create, Open, Delete and Duplicate actions.
 - **Editor**: Tally-style document editor built on BlockNote, with a `/` slash menu to insert blocks.
-  - Form title: a large input above the editor, stored in `forms.title`. It is separate from the blocks.
-  - Content blocks: heading, paragraph (BlockNote built-ins).
-  - Field blocks: short answer, long answer, email, number, multiple choice, checkboxes, dropdown.
-  - Debounced **autosave** with a "Saving…/Saved" indicator. There is no Save button.
+    - Form title: a large input above the editor, stored in `forms.title`. It is separate from the blocks.
+    - Content blocks: heading, paragraph (BlockNote built-ins).
+    - Field blocks: short answer, long answer, email, number, multiple choice, checkboxes, dropdown.
+    - Debounced **autosave** with a "Saving…/Saved" indicator. There is no Save button.
 - **Preview** at `/forms/:id/preview`: the form rendered as a respondent sees it, with real inputs and required-field validation. Submitting **does not save anything**; a notice says "Preview — responses aren't saved".
 
 ### Out (v1)
@@ -47,8 +47,8 @@ Public share link `/f/:id` (no login) → stored submissions → a responses tab
 ## Preview mechanics (see ADR-0003)
 
 - Each custom Field block renders in two modes, chosen by `editor.isEditable`:
-  - **edit**: label editing plus a greyed fake input
-  - **preview**: a real `<input>` / `<textarea>` / radio / checkbox / `<select>`
+    - **edit**: label editing plus a greyed fake input
+    - **preview**: a real `<input>` / `<textarea>` / radio / checkbox / `<select>`
 - Preview mounts the same BlockNote document with `editable = false`.
 - Answers live in a React context keyed by block id, **outside** the BlockNote document. Filling in the preview never mutates the Form.
 - A Submit button below the editor validates required fields (plus email/number format) and marks errors inline. On success it shows the preview notice.
@@ -69,16 +69,16 @@ bun create better-t-stack@latest . \
 
 Run it with `--dry-run` first and confirm it does not overwrite `AGENTS.md`, `CLAUDE.md`, `.claude/`, `docs/` or `.scratch/`. Project name: `tally-clone`.
 
-| Concern | Choice |
-| --- | --- |
-| Monorepo | Bun workspaces + Turborepo (Better-T-Stack layout: `apps/web`, `apps/server`, `packages/*`) |
-| Frontend | React Router (static SPA, `ssr: false` if the template does server rendering), Tailwind, shadcn/ui |
-| Editor | BlockNote with `@blocknote/shadcn` |
-| API | Hono on Bun + tRPC (TanStack Query on the client) |
-| Auth | Better Auth, email + password, cookie sessions |
-| DB | Postgres + Drizzle. Local: Docker (`bun db:start`). Prod: Railway Postgres |
-| Lint / logging | oxlint, evlog |
-| Tests | Vitest (API + schema, against the Docker Postgres) + one Playwright smoke test |
+| Concern        | Choice                                                                                             |
+| -------------- | -------------------------------------------------------------------------------------------------- |
+| Monorepo       | Bun workspaces + Turborepo (Better-T-Stack layout: `apps/web`, `apps/server`, `packages/*`)        |
+| Frontend       | React Router (static SPA, `ssr: false` if the template does server rendering), Tailwind, shadcn/ui |
+| Editor         | BlockNote with `@blocknote/shadcn`                                                                 |
+| API            | Hono on Bun + tRPC (TanStack Query on the client)                                                  |
+| Auth           | Better Auth, email + password, cookie sessions                                                     |
+| DB             | Postgres + Drizzle. Local: Docker (`bun db:start`). Prod: Railway Postgres                         |
+| Lint / logging | oxlint, evlog                                                                                      |
+| Tests          | Vitest (API + schema, against the Docker Postgres) + one Playwright smoke test                     |
 
 ## Hosting and routing (see ADR-0001)
 
@@ -94,8 +94,8 @@ In local dev, Vite proxies `/api` and `/trpc` to the Hono server, so dev is same
 
 - Better Auth tables (`user`, `session`, `account`, `verification`).
 - `forms`: `id`, `owner_id → user.id`, `title`, `content jsonb`, `created_at`, `updated_at`.
-  - `content` is the BlockNote block array, stored as-is.
-  - Every write is validated by a zod schema in `packages/api` that describes our custom Field blocks.
+    - `content` is the BlockNote block array, stored as-is.
+    - Every write is validated by a zod schema in `packages/api` that describes our custom Field blocks.
 - Every form procedure checks `owner_id = session.user.id`.
 
 ## Testing

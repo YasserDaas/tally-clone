@@ -9,6 +9,6 @@
 - **Preview**: the Form rendered as a respondent sees it (BlockNote, read-only), with working inputs and validation. It saves nothing.
 - **Answer**: a value entered into a Field block in Preview. It is held in client state, never in the Form.
 - **Demo account**: the seeded user whose credentials go to the reviewers.
-- **Submission** *(stretch)*: a stored set of Answers sent through a Form's public link.
+- **Submission** _(stretch)_: a stored set of Answers sent through a Form's public link.
 
 Avoid: "question" (say Field block), "survey" (say Form), "element"/"widget" (say Block).
