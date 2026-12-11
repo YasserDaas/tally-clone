@@ -77,6 +77,7 @@ function EditorPage({ form }: { form: { id: string; title: string; content: unkn
 				publishState={publishState}
 				onPublishStateChange={setPublishState}
 				publishDisabled={autosave.status === "saving"}
+				beforePublish={autosave.flush}
 			>
 				<SaveIndicator status={autosave.status} error={autosave.error} onRetry={autosave.retry} />
 				<Button variant="outline" size="sm" render={<Link to={`/forms/${form.id}/preview`} />}>

@@ -36,6 +36,13 @@ export function useAutosave(formId: string) {
 	return {
 		...state,
 		update: (patch: Patch) => saverRef.current?.update(patch),
-		retry: () => void saverRef.current?.retry()
+		retry: () => void saverRef.current?.retry(),
+		/** Sends pending changes now; resolves true once nothing is left unsaved. */
+		flush: async () => {
+			const saver = saverRef.current;
+			if (!saver) return true;
+			await saver.flush();
+			return !saver.hasPending;
+		}
 	};
 }
