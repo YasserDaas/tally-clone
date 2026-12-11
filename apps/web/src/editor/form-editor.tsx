@@ -10,15 +10,17 @@ import "@blocknote/shadcn/style.css";
 import { useTheme } from "next-themes";
 
 import { formSchema, type FormEditorInstance } from "./schema";
+import { inputSlashItems } from "./field-blocks";
 import { supportedSlashItems } from "./slash-menu";
 
-/** Slash-menu items for the Editor. Ticket 06: append the "Inputs" group (Field blocks) here. */
+/** Slash-menu items for the Editor (Content blocks, then Inputs). */
 function slashMenuItems(editor: FormEditorInstance, query: string) {
   // The runtime items carry BlockNote's `key` (e.g. "heading_2"); the React type omits it.
   const defaults = getDefaultReactSlashMenuItems(editor) as (DefaultReactSuggestionItem & {
     key: string;
   })[];
-  return filterSuggestionItems(supportedSlashItems(defaults), query);
+  const items = [...supportedSlashItems(defaults), ...inputSlashItems(editor)];
+  return filterSuggestionItems(items, query);
 }
 
 type Props = {
