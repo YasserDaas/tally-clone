@@ -1,5 +1,9 @@
 @import "@tally-clone/ui/globals.css";
 
+/* BlockNote's shadcn components carry Tailwind classes (e.g. the slash menu's
+   hover / aria-selected highlight); Tailwind skips node_modules unless told. */
+@source "../node_modules/@blocknote/shadcn";
+
 /* BlockNote: let the page background show through, like Tally's plain document. */
 .bn-container.bn-root[data-color-scheme] {
 	--bn-colors-editor-background: transparent;
