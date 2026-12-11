@@ -22,6 +22,8 @@ type Props = {
 	onPublishStateChange: (state: PublishState) => void;
 	/** Disables Publish, e.g. while an autosave is in flight. */
 	publishDisabled?: boolean;
+	/** Runs before publishing (e.g. flush a debounced autosave); publishing is skipped if it resolves false. */
+	beforePublish?: () => Promise<boolean>;
 	/** Extra controls on the right, before the publish controls (save indicator, Preview). */
 	children?: ReactNode;
 };
@@ -35,13 +37,11 @@ export function FormHeader({
 	publishState,
 	onPublishStateChange,
 	publishDisabled,
+	beforePublish,
 	children
 }: Props) {
-	const onSuccess = (form: PublishState) =>
-		onPublishStateChange({
-			publishedAt: form.publishedAt,
-			hasUnpublishedChanges: form.hasUnpublishedChanges
-		});
+	const onSuccess = ({ publishedAt, hasUnpublishedChanges }: PublishState) =>
+		onPublishStateChange({ publishedAt, hasUnpublishedChanges });
 	const publish = useMutation(
 		trpc.forms.publish.mutationOptions({
 			onSuccess: (form) => {
@@ -60,6 +60,14 @@ export function FormHeader({
 			onError: (error) => toast.error(error.message)
 		})
 	);
+
+	const onPublish = async () => {
+		if (beforePublish && !(await beforePublish())) {
+			toast.error("Your latest changes are not saved yet, so the Form was not published");
+			return;
+		}
+		publish.mutate({ id: formId });
+	};
 
 	const isPublished = publishState.publishedAt !== null;
 	const copyLink = async () => {
@@ -112,7 +120,7 @@ export function FormHeader({
 					<Button
 						size="sm"
 						disabled={publish.isPending || publishDisabled}
-						onClick={() => publish.mutate({ id: formId })}
+						onClick={() => void onPublish()}
 					>
 						Publish
 					</Button>

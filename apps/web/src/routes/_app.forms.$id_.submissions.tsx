@@ -61,6 +61,7 @@ function SubmissionsPage({ formId, initialState, fields, submissions }: Props) {
 	);
 	const count = submissions.length;
 
+	const link = shareUrl(window.location.origin, formId);
 	return (
 		<div className="overflow-y-auto">
 			<FormHeader
@@ -80,13 +81,8 @@ function SubmissionsPage({ formId, initialState, fields, submissions }: Props) {
 							{publishState.publishedAt !== null ? (
 								<EmptyDescription>
 									Share this link to collect responses:{" "}
-									<a
-										className="underline"
-										href={shareUrl(window.location.origin, formId)}
-										target="_blank"
-										rel="noreferrer"
-									>
-										{shareUrl(window.location.origin, formId)}
+									<a className="underline" href={link} target="_blank" rel="noreferrer">
+										{link}
 									</a>
 								</EmptyDescription>
 							) : null}
