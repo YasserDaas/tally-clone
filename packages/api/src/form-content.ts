@@ -3,7 +3,7 @@ import { z } from "zod";
 /**
  * Zod schema for `forms.content`: the BlockNote block array (ADR-0002).
  *
- * To add or change a Field block (ticket 06): edit `fieldBlockSchemas` below. Each entry is one
+ * To add or change a Field block: edit `fieldBlockSchemas` below. Each entry is one
  * strict block schema built with `fieldBlock(type, props)`; nothing else needs to change.
  */
 
@@ -44,16 +44,8 @@ export const fieldBlockSchemas = [
   fieldBlock("dropdown", { ...choiceFieldProps, placeholder: z.string() }),
 ] as const;
 
-/** BlockNote built-in block types allowed through as-is (Content blocks and friends). */
-const builtInBlockTypes = [
-  "paragraph",
-  "heading",
-  "bulletListItem",
-  "numberedListItem",
-  "checkListItem",
-  "quote",
-  "divider",
-] as const;
+/** Content blocks the editor supports (apps/web/src/editor/schema.ts): heading and paragraph. */
+const builtInBlockTypes = ["paragraph", "heading"] as const;
 
 export type FormBlock = {
   id: string;

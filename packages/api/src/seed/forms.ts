@@ -27,8 +27,6 @@ const choice = (
   props: Record<string, unknown> = {},
 ) => content(id, type, label, { options: JSON.stringify(options), required: false, ...props });
 
-const divider = (id: string) => ({ id, type: "divider", props: {}, children: [] });
-
 export type SampleForm = { title: string; content: FormContent };
 
 export const sampleForms: SampleForm[] = [
@@ -55,7 +53,6 @@ export const sampleForms: SampleForm[] = [
     content: [
       content("ev-title", "heading", "Summer meetup", { level: 1 }),
       content("ev-intro", "paragraph", "Join us on the roof. Please RSVP below."),
-      divider("ev-divider"),
       field("ev-name", "shortAnswer", "Full name", { required: true }),
       field("ev-email", "email", "Email", { required: true }),
       field("ev-guests", "number", "Number of guests", { placeholder: "1", required: true }),
