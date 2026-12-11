@@ -13,8 +13,8 @@ export const forms = pgTable(
     title: text("title").notNull(),
     // BlockNote block array, validated by `formContentSchema` in packages/api (ADR-0002).
     content: jsonb("content").$type<unknown[]>().notNull().default(sql`'[]'::jsonb`),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
-    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [index("forms_owner_id_idx").on(table.ownerId)],
 );
