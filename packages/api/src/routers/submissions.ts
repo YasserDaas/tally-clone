@@ -8,7 +8,7 @@ import {
 	type ValidatableBlock
 } from "@tally-clone/forms/validation";
 import { TRPCError } from "@trpc/server";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 
 import { BlockErrors } from "../block-errors";
@@ -57,6 +57,20 @@ export const submissionsRouter = router({
 			.where(eq(submissions.formId, form.id))
 			.orderBy(desc(submissions.createdAt), desc(submissions.id));
 		return { fields, submissions: rows };
+	}),
+
+	/** The owner removes one Submission of their Form. */
+	delete: protectedProcedure.input(z.object({ id: z.uuid() })).mutation(async ({ ctx, input }) => {
+		const owned = ctx.db
+			.select({ id: forms.id })
+			.from(forms)
+			.where(eq(forms.ownerId, ctx.session.user.id));
+		const [deleted] = await ctx.db
+			.delete(submissions)
+			.where(and(eq(submissions.id, input.id), inArray(submissions.formId, owned)))
+			.returning({ id: submissions.id });
+		if (!deleted) throw new TRPCError({ code: "NOT_FOUND", message: "Submission not found" });
+		return deleted;
 	}),
 
 	/**

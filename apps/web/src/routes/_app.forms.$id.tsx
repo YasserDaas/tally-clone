@@ -1,28 +1,24 @@
 import { Button } from "@tally-clone/ui/components/button";
 import { Skeleton } from "@tally-clone/ui/components/skeleton";
-import { useQuery } from "@tanstack/react-query";
 import { EyeIcon } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 
 import { FormHeader, type PublishState } from "@/components/form-header";
 import { FormEditor } from "@/editor/form-editor";
 import { SaveIndicator } from "@/editor/save-indicator";
 import { useAutosave } from "@/editor/use-autosave";
-import { trpc } from "@/utils/trpc";
+import { useFreshForm } from "@/lib/use-fresh-form";
+import { pageTitle } from "@/lib/page-title";
+
+export const meta = () => pageTitle("Editor");
 
 export default function FormEditorRoute() {
 	const { id = "" } = useParams();
 	// Content is read once into the editor; never refetch it over the user's edits.
-	const form = useQuery({
-		...trpc.forms.get.queryOptions({ id }),
-		staleTime: Infinity,
-		gcTime: 0,
-		refetchOnWindowFocus: false,
-		retry: false
-	});
+	const { form, isFresh } = useFreshForm(id);
 
-	if (form.isPending) {
+	if (!isFresh || form.isPending) {
 		return (
 			<div className="mx-auto w-full max-w-3xl px-4 py-10">
 				<Skeleton className="h-12 w-2/3" />
@@ -44,6 +40,7 @@ export default function FormEditorRoute() {
 }
 
 function EditorPage({ form }: { form: { id: string; title: string; content: unknown } & PublishState }) {
+	const navigate = useNavigate();
 	const autosave = useAutosave(form.id);
 	const [publishState, setPublishState] = useState<PublishState>({
 		publishedAt: form.publishedAt,
@@ -80,7 +77,20 @@ function EditorPage({ form }: { form: { id: string; title: string; content: unkn
 				beforePublish={autosave.flush}
 			>
 				<SaveIndicator status={autosave.status} error={autosave.error} onRetry={autosave.retry} />
-				<Button variant="outline" size="sm" render={<Link to={`/forms/${form.id}/preview`} />}>
+				<Button
+					variant="outline"
+					size="sm"
+					render={
+						<Link
+							to={`/forms/${form.id}/preview`}
+							onClick={(e) => {
+								// The Preview reads the Form from the server: send pending edits first.
+								e.preventDefault();
+								void autosave.flush().then(() => navigate(`/forms/${form.id}/preview`));
+							}}
+						/>
+					}
+				>
 					<EyeIcon /> Preview
 				</Button>
 			</FormHeader>

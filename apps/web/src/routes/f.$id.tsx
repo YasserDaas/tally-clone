@@ -27,7 +27,19 @@ const Message = ({ title, children }: { title: string; children?: React.ReactNod
 
 export default function PublicFormRoute() {
 	const { id = "" } = useParams();
-	const form = useQuery({
+	const form = usePublicForm(id);
+	// Respondents see the Form's own title; a generic one until it loads or when it can't be shown.
+	const title = form.data?.status === "open" && form.data.title.trim() ? form.data.title : "Form";
+	return (
+		<>
+			<title>{title}</title>
+			<PublicFormBody id={id} form={form} />
+		</>
+	);
+}
+
+function usePublicForm(id: string) {
+	return useQuery({
 		...trpc.public.getForm.queryOptions({ shortId: id }),
 		staleTime: Infinity,
 		gcTime: 0,
@@ -36,7 +48,9 @@ export default function PublicFormRoute() {
 		// A missing Form is a page state, not a toast.
 		meta: { silent: true }
 	});
+}
 
+function PublicFormBody({ id, form }: { id: string; form: ReturnType<typeof usePublicForm> }) {
 	if (form.isPending) {
 		return (
 			<Shell>

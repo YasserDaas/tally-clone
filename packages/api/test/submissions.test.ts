@@ -199,6 +199,49 @@ describe("submissions.list", () => {
 	});
 });
 
+describe("submissions.delete", () => {
+	async function withSubmission() {
+		const published = await publishedForm();
+		const anonymous = await callerFor();
+		await anonymous.submissions.create({ shortId: published.shortId, answers: { name: "Ada" } });
+		await anonymous.submissions.create({ shortId: published.shortId, answers: { name: "Bob" } });
+		const { submissions: rows } = await published.owner.submissions.list({ formId: published.form.id });
+		return { ...published, submissionId: rows[0]!.id };
+	}
+
+	it("deletes one Submission of the owner's Form", async () => {
+		const { owner, form, submissionId } = await withSubmission();
+		await owner.submissions.delete({ id: submissionId });
+		const rows = await rowsOf(form.id);
+		expect(rows).toHaveLength(1);
+		expect(rows[0]!.id).not.toBe(submissionId);
+	});
+
+	it("does not let another user delete it", async () => {
+		const { form, submissionId } = await withSubmission();
+		const { headers } = await signUpUser();
+		const other = await callerFor(headers);
+		await expect(other.submissions.delete({ id: submissionId })).rejects.toMatchObject({
+			code: "NOT_FOUND"
+		});
+		expect(await rowsOf(form.id)).toHaveLength(2);
+	});
+
+	it("fails for an unknown Submission", async () => {
+		const { owner } = await withSubmission();
+		await expect(
+			owner.submissions.delete({ id: "00000000-0000-4000-8000-000000000000" })
+		).rejects.toMatchObject({ code: "NOT_FOUND" });
+	});
+
+	it("requires a session", async () => {
+		const { submissionId } = await withSubmission();
+		await expect((await callerFor()).submissions.delete({ id: submissionId })).rejects.toMatchObject({
+			code: "UNAUTHORIZED"
+		});
+	});
+});
+
 describe("forms.list submission counts", () => {
 	it("counts each Form's own Submissions", async () => {
 		const { owner, form, shortId } = await publishedForm();

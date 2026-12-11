@@ -3,6 +3,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 
 import "./index.css";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
+import { Loader2Icon } from "lucide-react";
 import {
 	isRouteErrorResponse,
 	Links,
@@ -15,17 +16,26 @@ import {
 
 import type { Route } from "./+types/root";
 import Header from "./components/header";
+import { APP_NAME } from "./lib/page-title";
 import { ThemeProvider } from "./components/theme-provider";
 import { queryClient } from "./utils/trpc";
 
-export const links: Route.LinksFunction = () => [
-	{ rel: "preconnect", href: "https://fonts.googleapis.com" },
-	{ rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-	{
-		rel: "stylesheet",
-		href: "https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
-	}
-];
+const THEME_STORAGE_KEY = "vite-ui-theme";
+
+/**
+ * Runs before first paint in the prebuilt index.html (SPA mode only prerenders `Layout` and
+ * `HydrateFallback`), so the loading screen already has the saved or system theme. Mirrors
+ * next-themes, which takes over once the app hydrates.
+ */
+const themeScript = `(() => {
+	try {
+		const saved = localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});
+		const theme = saved === "light" || saved === "dark" ? saved
+			: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+		document.documentElement.classList.add(theme);
+		document.documentElement.style.colorScheme = theme;
+	} catch {}
+})()`;
 
 export function Layout({ children }: { children: React.ReactNode }) {
 	return (
@@ -33,6 +43,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 			<head>
 				<meta charSet="utf-8" />
 				<meta name="viewport" content="width=device-width, initial-scale=1" />
+				<script dangerouslySetInnerHTML={{ __html: themeScript }} />
 				<Meta />
 				<Links />
 			</head>
@@ -46,7 +57,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export function HydrateFallback() {
-	return <div>Loading...</div>;
+	return (
+		<div role="status" className="flex h-svh items-center justify-center bg-background">
+			<title>{APP_NAME}</title>
+			<Loader2Icon className="size-6 animate-spin text-muted-foreground" aria-hidden />
+			<span className="sr-only">Loading…</span>
+		</div>
+	);
 }
 
 /** Routes that set `handle = { standalone: true }` render without the app header (e.g. the Public link). */
@@ -60,9 +77,13 @@ export default function App() {
 		<QueryClientProvider client={queryClient}>
 			<ThemeProvider
 				attribute="class"
-				defaultTheme="dark"
+				defaultTheme="system"
+				enableSystem
 				disableTransitionOnChange
-				storageKey="vite-ui-theme"
+				storageKey={THEME_STORAGE_KEY}
+				// Its own anti-flash script only renders client-side here, where it never runs
+				// (themeScript does that job); a data-block type keeps React from warning about it.
+				scriptProps={{ type: "application/json" }}
 			>
 				<div className={standalone ? "h-svh" : "grid grid-rows-[auto_1fr] h-svh"}>
 					{!standalone && <Header />}
@@ -89,6 +110,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 	}
 	return (
 		<main className="pt-16 p-4 container mx-auto">
+			<title>{`${message} - ${APP_NAME}`}</title>
 			<h1>{message}</h1>
 			<p>{details}</p>
 			{stack && (
