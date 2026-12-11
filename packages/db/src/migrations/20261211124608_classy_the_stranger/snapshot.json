@@ -1,0 +1,377 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "4fe89630-65dd-4631-88bf-e42b978f2cca",
+  "prevIds": [
+    "45c57b9a-aa5f-47c5-a1d3-eebd5cb37a66"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "account",
+        "access_token_expires_at"
+      ],
+      "writes": [
+        "s|colprop|public.account.access_token_expires_at.type",
+        "s|colprop|public.account.access_token_expires_at.default"
+      ],
+      "reads": [
+        "n|tbl|public.account",
+        "n|sch|public",
+        "n|col|public.account.access_token_expires_at"
+      ],
+      "sqlHash": "cb5930b20cbf9b4b"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "account",
+        "refresh_token_expires_at"
+      ],
+      "writes": [
+        "s|colprop|public.account.refresh_token_expires_at.type",
+        "s|colprop|public.account.refresh_token_expires_at.default"
+      ],
+      "reads": [
+        "n|tbl|public.account",
+        "n|sch|public",
+        "n|col|public.account.refresh_token_expires_at"
+      ],
+      "sqlHash": "466467bc09fce37e"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "account",
+        "created_at"
+      ],
+      "writes": [
+        "s|colprop|public.account.created_at.type",
+        "s|colprop|public.account.created_at.default"
+      ],
+      "reads": [
+        "n|tbl|public.account",
+        "n|sch|public",
+        "n|col|public.account.created_at"
+      ],
+      "sqlHash": "57b377f23f7b3550"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "account",
+        "updated_at"
+      ],
+      "writes": [
+        "s|colprop|public.account.updated_at.type",
+        "s|colprop|public.account.updated_at.default"
+      ],
+      "reads": [
+        "n|tbl|public.account",
+        "n|sch|public",
+        "n|col|public.account.updated_at"
+      ],
+      "sqlHash": "7de8e5db016e8e4b"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "session",
+        "expires_at"
+      ],
+      "writes": [
+        "s|colprop|public.session.expires_at.type",
+        "s|colprop|public.session.expires_at.default"
+      ],
+      "reads": [
+        "n|tbl|public.session",
+        "n|sch|public",
+        "n|col|public.session.expires_at"
+      ],
+      "sqlHash": "3f8dbd12bf81c50e"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "session",
+        "created_at"
+      ],
+      "writes": [
+        "s|colprop|public.session.created_at.type",
+        "s|colprop|public.session.created_at.default"
+      ],
+      "reads": [
+        "n|tbl|public.session",
+        "n|sch|public",
+        "n|col|public.session.created_at"
+      ],
+      "sqlHash": "80c6fbd457434b36"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "session",
+        "updated_at"
+      ],
+      "writes": [
+        "s|colprop|public.session.updated_at.type",
+        "s|colprop|public.session.updated_at.default"
+      ],
+      "reads": [
+        "n|tbl|public.session",
+        "n|sch|public",
+        "n|col|public.session.updated_at"
+      ],
+      "sqlHash": "1a4c4784d0f687e2"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "user",
+        "created_at"
+      ],
+      "writes": [
+        "s|colprop|public.user.created_at.type",
+        "s|colprop|public.user.created_at.default"
+      ],
+      "reads": [
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.user.created_at"
+      ],
+      "sqlHash": "905cf6b963a23a2f"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "user",
+        "updated_at"
+      ],
+      "writes": [
+        "s|colprop|public.user.updated_at.type",
+        "s|colprop|public.user.updated_at.default"
+      ],
+      "reads": [
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.user.updated_at"
+      ],
+      "sqlHash": "e8f6e92f6e1a94ec"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "verification",
+        "expires_at"
+      ],
+      "writes": [
+        "s|colprop|public.verification.expires_at.type",
+        "s|colprop|public.verification.expires_at.default"
+      ],
+      "reads": [
+        "n|tbl|public.verification",
+        "n|sch|public",
+        "n|col|public.verification.expires_at"
+      ],
+      "sqlHash": "776542783dd35142"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "verification",
+        "created_at"
+      ],
+      "writes": [
+        "s|colprop|public.verification.created_at.type",
+        "s|colprop|public.verification.created_at.default"
+      ],
+      "reads": [
+        "n|tbl|public.verification",
+        "n|sch|public",
+        "n|col|public.verification.created_at"
+      ],
+      "sqlHash": "0581b8e10bdda68c"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "verification",
+        "updated_at"
+      ],
+      "writes": [
+        "s|colprop|public.verification.updated_at.type",
+        "s|colprop|public.verification.updated_at.default"
+      ],
+      "reads": [
+        "n|tbl|public.verification",
+        "n|sch|public",
+        "n|col|public.verification.updated_at"
+      ],
+      "sqlHash": "1b3b269dcaca5e60"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "forms",
+        "created_at"
+      ],
+      "writes": [
+        "s|colprop|public.forms.created_at.type",
+        "s|colprop|public.forms.created_at.default"
+      ],
+      "reads": [
+        "n|tbl|public.forms",
+        "n|sch|public",
+        "n|col|public.forms.created_at"
+      ],
+      "sqlHash": "962b199b301c1418"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "forms",
+        "updated_at"
+      ],
+      "writes": [
+        "s|colprop|public.forms.updated_at.type",
+        "s|colprop|public.forms.updated_at.default"
+      ],
+      "reads": [
+        "n|tbl|public.forms",
+        "n|sch|public",
+        "n|col|public.forms.updated_at"
+      ],
+      "sqlHash": "6d51cc88d639b8cd"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"account\",\"access_token_expires_at\"]",
+      "set": {
+        "type": "timestamp with time zone"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"account\",\"refresh_token_expires_at\"]",
+      "set": {
+        "type": "timestamp with time zone"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"account\",\"created_at\"]",
+      "set": {
+        "type": "timestamp with time zone"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"account\",\"updated_at\"]",
+      "set": {
+        "type": "timestamp with time zone"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"session\",\"expires_at\"]",
+      "set": {
+        "type": "timestamp with time zone"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"session\",\"created_at\"]",
+      "set": {
+        "type": "timestamp with time zone"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"session\",\"updated_at\"]",
+      "set": {
+        "type": "timestamp with time zone"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"user\",\"created_at\"]",
+      "set": {
+        "type": "timestamp with time zone"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"user\",\"updated_at\"]",
+      "set": {
+        "type": "timestamp with time zone"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"verification\",\"expires_at\"]",
+      "set": {
+        "type": "timestamp with time zone"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"verification\",\"created_at\"]",
+      "set": {
+        "type": "timestamp with time zone"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"verification\",\"updated_at\"]",
+      "set": {
+        "type": "timestamp with time zone"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"forms\",\"created_at\"]",
+      "set": {
+        "type": "timestamp with time zone"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"forms\",\"updated_at\"]",
+      "set": {
+        "type": "timestamp with time zone"
+      }
+    }
+  ]
+}
