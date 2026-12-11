@@ -136,3 +136,8 @@ tally-clone/
 ## Better Auth Schema Generation
 
 After changing auth plugins or schema options, run `bun run auth:generate` from the project root. The script runs the Better Auth CLI through `varlock run` from the owning app directory, loading the auth instance from `src/services.ts`. Review the schema changes, then use your ORM's migration workflow to apply them.
+
+## Demo seed and smoke test
+
+- `DATABASE_URL=<url> bun db:seed` creates the Demo account (`DEMO_EMAIL`, `DEMO_PASSWORD`, `DEMO_NAME`; defaults `demo@example.com` / `demo-password-1234` / `Demo`) and the sample Forms. Safe to run repeatedly. The schema must already be migrated.
+- `BASE_URL=<origin> bun run --cwd apps/e2e smoke` runs the Playwright smoke test (first time: `bunx --cwd apps/e2e playwright install chromium`). Default `BASE_URL` is `http://localhost:5173`.
