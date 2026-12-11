@@ -5,9 +5,11 @@ import { createAuthMiddleware, type BetterAuthInstance } from "evlog/better-auth
 import { createFsDrain } from "evlog/fs";
 import { evlog, type EvlogVariables } from "evlog/hono";
 import { Hono } from "hono";
+import { resolve } from "node:path";
 
 import { createContext } from "./context";
 import { auth } from "./services";
+import { spa } from "./spa";
 
 initLogger({
   env: { service: "tally-clone-server" },
@@ -39,8 +41,10 @@ app.use(
   }),
 );
 
-app.get("/", (c) => {
-  return c.text("OK");
-});
+app.get("/healthz", (c) => c.text("OK"));
+
+// Same-origin SPA (ADR-0001): built by apps/web into build/client; mounted after the API routes.
+// From src/ or dist/ the web build is two levels up and across.
+app.use("*", spa(process.env.WEB_DIST ?? resolve(import.meta.dir, "../../web/build/client")));
 
 export default app;
