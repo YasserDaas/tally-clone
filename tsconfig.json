@@ -1,0 +1,3 @@
+{
+  "extends": "@tally-clone/config/tsconfig.base.json"
+}
