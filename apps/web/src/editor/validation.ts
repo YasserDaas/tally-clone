@@ -1,33 +1,27 @@
 /** Preview validation (ADR-0003). Pure: Answers keyed by block id, no React, no BlockNote. */
 
+import { describeField, isFieldType } from "./field-types";
+
 export type Answer = string | string[];
 export type Answers = Record<string, Answer>;
 export type Errors = Record<string, string>;
 
-type ValidatableBlock = {
+export type ValidatableBlock = {
   id: string;
   type: string;
   props: { required?: boolean };
   children?: ValidatableBlock[];
 };
 
-const FIELD_TYPES = new Set([
-  "shortAnswer",
-  "longAnswer",
-  "email",
-  "number",
-  "multipleChoice",
-  "checkboxes",
-  "dropdown",
-]);
-
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const NUMBER = /^-?(\d+\.?\d*|\.\d+)$/;
+const FORMATS = {
+  email: { pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Enter a valid email address" },
+  number: { pattern: /^-?(\d+\.?\d*|\.\d+)$/, message: "Enter a valid number" },
+} as const;
 
 /** Field blocks in document order, including any nested under other blocks. */
 export function collectFields(blocks: ValidatableBlock[]): ValidatableBlock[] {
   return blocks.flatMap((b) => [
-    ...(FIELD_TYPES.has(b.type) ? [b] : []),
+    ...(isFieldType(b.type) ? [b] : []),
     ...collectFields(b.children ?? []),
   ]);
 }
@@ -45,8 +39,8 @@ export function validateAnswers(blocks: ValidatableBlock[], answers: Answers): E
       continue;
     }
     const text = typeof answer === "string" ? answer.trim() : "";
-    if (block.type === "email" && !EMAIL.test(text)) errors[block.id] = "Enter a valid email address";
-    if (block.type === "number" && !NUMBER.test(text)) errors[block.id] = "Enter a valid number";
+    const format = isFieldType(block.type) ? describeField(block.type).format : undefined;
+    if (format && !FORMATS[format].pattern.test(text)) errors[block.id] = FORMATS[format].message;
   }
   return errors;
 }

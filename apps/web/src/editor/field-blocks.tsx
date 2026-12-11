@@ -1,8 +1,10 @@
-import { insertOrUpdateBlockForSlashMenu } from "@blocknote/core";
+import { insertOrUpdateBlockForSlashMenu, type PropSchema } from "@blocknote/core";
 import { createReactBlockSpec } from "@blocknote/react";
 import { useEffect, useRef, type ReactNode } from "react";
 
+import { describeField, fieldTypes, isChoiceType, type FieldType } from "./field-types";
 import { usePreview } from "./preview-context";
+import type { FormEditorInstance } from "./schema";
 import {
   addOptionAfter,
   encodeOptions,
@@ -12,26 +14,16 @@ import {
 } from "./options";
 
 /**
- * Field blocks (GLOSSARY). Keep props in step with packages/api/src/form-content.ts.
+ * Field blocks (GLOSSARY). Keep props in step with packages/api/src/form-content.ts; the Field
+ * type list itself is field-types.ts.
  *
  * Each block: label = inline content (`contentRef`), `required` toggle in a hover toolbar,
  * a greyed stand-in control. Text-like Fields type their placeholder into the stand-in input;
  * choice Fields edit `options` (JSON-string prop) as rows.
  *
- * Render split (ADR-0003): `render` -> `FieldShell` (label + required) -> `FieldControl`. Ticket 07
- * branches in `FieldControl` on `editor.isEditable` and renders real inputs instead of `EditControl`.
+ * Render split (ADR-0003): `render` -> `FieldShell` (label + required) -> `FieldControl`, which
+ * renders `EditControl` in the Editor and `PreviewControl` (real inputs) when read-only.
  */
-
-export const fieldTypes = [
-  "shortAnswer",
-  "longAnswer",
-  "email",
-  "number",
-  "multipleChoice",
-  "checkboxes",
-  "dropdown",
-] as const;
-export type FieldType = (typeof fieldTypes)[number];
 
 const textProps = {
   placeholder: { default: "" },
@@ -41,12 +33,21 @@ const choiceProps = {
   options: { default: JSON.stringify(["Option 1"]) },
   required: { default: false },
 } as const;
+const dropdownProps = { ...choiceProps, placeholder: { default: "" } } as const;
 
-type AnyEditor = { isEditable: boolean; updateBlock: (b: any, u: any) => unknown };
-type FieldBlock = { type: string; props: { placeholder?: string; options?: string; required: boolean } };
+/** The block as the render functions see it (BlockNote's generic types do not narrow per Field). */
+type FieldBlock = {
+  id: string;
+  type: FieldType;
+  props: { placeholder: string; options: string; required: boolean };
+};
+type FieldEditor = {
+  isEditable: boolean;
+  updateBlock: (block: FieldBlock, update: { props: Record<string, unknown> }) => unknown;
+};
 type RenderProps = {
-  block: any;
-  editor: any;
+  block: FieldBlock;
+  editor: FieldEditor;
   contentRef: (node: HTMLElement | null) => void;
 };
 
@@ -56,7 +57,7 @@ const isolated = {
   suppressContentEditableWarning: true,
 } as const;
 
-function setProps(editor: AnyEditor, block: FieldBlock, props: Record<string, unknown>) {
+function setProps(editor: FieldEditor, block: FieldBlock, props: Record<string, unknown>) {
   editor.updateBlock(block, { props });
 }
 
@@ -93,8 +94,8 @@ function useShieldFromProseMirror(ref: React.RefObject<HTMLElement | null>, enab
 }
 
 function FieldShell({ block, editor, contentRef }: RenderProps) {
-  const required = block.props.required as boolean;
-  const editable = editor.isEditable as boolean;
+  const required = block.props.required;
+  const editable = editor.isEditable;
   const controlRef = useRef<HTMLDivElement>(null);
   useShieldFromProseMirror(controlRef, !editable);
   return (
@@ -144,17 +145,15 @@ const realInput =
   "w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring";
 
 // Real inputs inside the read-only editor. Answers go to the PreviewContext, never the document.
-function PreviewControl({ block }: { block: any }) {
+function PreviewControl({ block }: Pick<RenderProps, "block">) {
   const { answers, errors, setAnswer } = usePreview();
-  const id = block.id as string;
-  const type = block.type as FieldType;
+  const { id, type } = block;
+  const descriptor = describeField(type);
   const answer = answers[id];
   const text = typeof answer === "string" ? answer : "";
   const picked = Array.isArray(answer) ? answer : [];
   const error = errors[id];
-  const options = type === "multipleChoice" || type === "checkboxes" || type === "dropdown"
-    ? parseOptions(block.props.options)
-    : [];
+  const options = isChoiceType(type) ? parseOptions(block.props.options).filter(Boolean) : [];
   const common = {
     id: `field-${id}`,
     "aria-invalid": error ? true : undefined,
@@ -162,61 +161,56 @@ function PreviewControl({ block }: { block: any }) {
     "data-field-input": type,
   };
 
+  const onText = (e: { target: { value: string } }) => setAnswer(id, e.target.value);
+  const choiceLabels = (render: (option: string) => ReactNode) =>
+    options.map((o) => (
+      <label key={o} className="flex items-center gap-2 text-sm">
+        {render(o)}
+        {o}
+      </label>
+    ));
+
   let control: ReactNode;
-  switch (type) {
-    case "longAnswer":
-      control = (
-        <textarea {...common} rows={4} className={realInput} placeholder={block.props.placeholder}
-          value={text} onChange={(e) => setAnswer(id, e.target.value)} />
-      );
-      break;
-    case "shortAnswer":
-    case "email":
-    case "number":
-      control = (
-        <input {...common} type="text" className={realInput} placeholder={block.props.placeholder}
-          inputMode={type === "number" ? "decimal" : type === "email" ? "email" : undefined}
-          autoComplete="off" value={text} onChange={(e) => setAnswer(id, e.target.value)} />
-      );
-      break;
-    case "dropdown":
-      control = (
-        <select {...common} className={realInput} value={text} onChange={(e) => setAnswer(id, e.target.value)}>
-          <option value="">{block.props.placeholder || "Select an option…"}</option>
-          {options.filter(Boolean).map((o, i) => (
-            <option key={i} value={o}>{o}</option>
-          ))}
-        </select>
-      );
-      break;
-    case "multipleChoice":
-      control = (
-        <div role="radiogroup" id={common.id} data-field-input={type} className="space-y-1.5">
-          {options.filter(Boolean).map((o, i) => (
-            <label key={i} className="flex items-center gap-2 text-sm">
-              <input type="radio" name={`field-${id}`} checked={text === o} onChange={() => setAnswer(id, o)} />
-              {o}
-            </label>
-          ))}
-        </div>
-      );
-      break;
-    case "checkboxes":
-      control = (
-        <div role="group" id={common.id} data-field-input={type} className="space-y-1.5">
-          {options.filter(Boolean).map((o, i) => (
-            <label key={i} className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={picked.includes(o)}
-                onChange={(e) => setAnswer(id, e.target.checked ? [...picked, o] : picked.filter((x) => x !== o))}
-              />
-              {o}
-            </label>
-          ))}
-        </div>
-      );
-      break;
+  if (descriptor.kind === "textarea") {
+    control = (
+      <textarea {...common} rows={4} className={realInput} placeholder={block.props.placeholder}
+        value={text} onChange={onText} />
+    );
+  } else if (descriptor.kind === "text") {
+    control = (
+      <input {...common} type="text" className={realInput} placeholder={block.props.placeholder}
+        inputMode={descriptor.format === "number" ? "decimal" : descriptor.format === "email" ? "email" : undefined}
+        autoComplete="off" value={text} onChange={onText} />
+    );
+  } else if (descriptor.choice === "select") {
+    control = (
+      <select {...common} className={realInput} value={text} onChange={onText}>
+        <option value="">{block.props.placeholder || "Select an option…"}</option>
+        {options.map((o) => (
+          <option key={o} value={o}>{o}</option>
+        ))}
+      </select>
+    );
+  } else if (descriptor.choice === "radio") {
+    control = (
+      <div role="radiogroup" id={common.id} data-field-input={type} className="space-y-1.5">
+        {choiceLabels((o) => (
+          <input type="radio" name={`field-${id}`} checked={text === o} onChange={() => setAnswer(id, o)} />
+        ))}
+      </div>
+    );
+  } else {
+    control = (
+      <div role="group" id={common.id} data-field-input={type} className="space-y-1.5">
+        {choiceLabels((o) => (
+          <input
+            type="checkbox"
+            checked={picked.includes(o)}
+            onChange={(e) => setAnswer(id, e.target.checked ? [...picked, o] : picked.filter((x) => x !== o))}
+          />
+        ))}
+      </div>
+    );
   }
   return (
     <>
@@ -233,52 +227,52 @@ function PreviewControl({ block }: { block: any }) {
 const standIn =
   "w-full rounded-md border border-input bg-muted/40 px-3 py-1.5 text-sm text-muted-foreground placeholder:text-muted-foreground/60";
 
+const MARKERS = { radio: "radio", checkbox: "checkbox", select: "number" } as const;
+
 function EditControl({ block, editor }: Pick<RenderProps, "block" | "editor">) {
-  const type = block.type as FieldType;
-  const editable = editor.isEditable as boolean;
-  switch (type) {
-    case "longAnswer":
-      return (
-        <textarea
-          rows={3}
-          className={`${standIn} resize-none`}
-          placeholder="Placeholder"
-          value={block.props.placeholder}
-          readOnly={!editable}
-          onChange={(e) => setProps(editor, block, { placeholder: e.target.value })}
-        />
-      );
-    case "shortAnswer":
-    case "email":
-    case "number":
-      return (
+  const descriptor = describeField(block.type);
+  const onPlaceholder = (e: { target: { value: string } }) =>
+    setProps(editor, block, { placeholder: e.target.value });
+  const options = descriptor.choice && (
+    <OptionRows block={block} editor={editor} marker={MARKERS[descriptor.choice]} />
+  );
+
+  if (descriptor.kind === "textarea") {
+    return (
+      <textarea
+        rows={3}
+        className={`${standIn} resize-none`}
+        placeholder="Placeholder"
+        value={block.props.placeholder}
+        onChange={onPlaceholder}
+      />
+    );
+  }
+  if (descriptor.kind === "text") {
+    return (
+      <input
+        className={standIn}
+        placeholder="Placeholder"
+        value={block.props.placeholder}
+        onChange={onPlaceholder}
+      />
+    );
+  }
+  if (descriptor.choice === "select") {
+    return (
+      <div className="space-y-2">
         <input
           className={standIn}
-          placeholder="Placeholder"
+          placeholder="Select an option…"
+          aria-label="Placeholder"
           value={block.props.placeholder}
-          readOnly={!editable}
-          onChange={(e) => setProps(editor, block, { placeholder: e.target.value })}
+          onChange={onPlaceholder}
         />
-      );
-    case "dropdown":
-      return (
-        <div className="space-y-2">
-          <input
-            className={standIn}
-            placeholder="Select an option…"
-            aria-label="Placeholder"
-            value={block.props.placeholder}
-            readOnly={!editable}
-            onChange={(e) => setProps(editor, block, { placeholder: e.target.value })}
-          />
-          <OptionRows block={block} editor={editor} marker="number" />
-        </div>
-      );
-    case "multipleChoice":
-      return <OptionRows block={block} editor={editor} marker="radio" />;
-    case "checkboxes":
-      return <OptionRows block={block} editor={editor} marker="checkbox" />;
+        {options}
+      </div>
+    );
   }
+  return options;
 }
 
 function OptionRows({
@@ -287,7 +281,6 @@ function OptionRows({
   marker,
 }: Pick<RenderProps, "block" | "editor"> & { marker: "radio" | "checkbox" | "number" }) {
   const options = parseOptions(block.props.options);
-  const editable = editor.isEditable as boolean;
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
   const focusIndex = useRef<number | null>(null);
 
@@ -314,7 +307,6 @@ function OptionRows({
             placeholder={`Option ${i + 1}`}
             aria-label={`Option ${i + 1}`}
             value={option}
-            readOnly={!editable}
             onChange={(e) => commit(setOption(options, i, e.target.value))}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
@@ -346,12 +338,13 @@ function MarkerGlyph({ kind, index }: { kind: "radio" | "checkbox" | "number"; i
   );
 }
 
-function makeField<const Type extends FieldType>(
+function makeField<const Type extends FieldType, const Props extends PropSchema>(
   type: Type,
-  propSchema: typeof textProps | typeof choiceProps | (typeof choiceProps & { placeholder: { default: string } }),
+  propSchema: Props,
 ) {
   return createReactBlockSpec(
-    { type, propSchema: propSchema as any, content: "inline" },
+    { type, propSchema, content: "inline" },
+    // BlockNote's render props are generic per block; the Field blocks only need FieldBlock's shape.
     { render: (props) => <FieldShell {...(props as unknown as RenderProps)} /> },
   );
 }
@@ -363,37 +356,22 @@ export const fieldBlockSpecs = {
   number: makeField("number", textProps)(),
   multipleChoice: makeField("multipleChoice", choiceProps)(),
   checkboxes: makeField("checkboxes", choiceProps)(),
-  dropdown: makeField("dropdown", { ...choiceProps, placeholder: { default: "" } })(),
+  dropdown: makeField("dropdown", dropdownProps)(),
 };
-
-type InputItem = {
-  key: FieldType;
-  title: string;
-  subtext: string;
-  aliases: string[];
-  props?: Record<string, unknown>;
-};
-
-export const inputItems: InputItem[] = [
-  { key: "shortAnswer", title: "Short answer", subtext: "A single line of text", aliases: ["text", "input"] },
-  { key: "longAnswer", title: "Long answer", subtext: "A multi-line text box", aliases: ["textarea", "paragraph"] },
-  { key: "email", title: "Email", subtext: "An email address", aliases: ["mail"] },
-  { key: "number", title: "Number", subtext: "A numeric value", aliases: ["numeric"] },
-  { key: "multipleChoice", title: "Multiple choice", subtext: "Pick one option", aliases: ["radio", "single"] },
-  { key: "checkboxes", title: "Checkboxes", subtext: "Pick any number of options", aliases: ["multi", "checkbox"] },
-  { key: "dropdown", title: "Dropdown", subtext: "Pick one from a list", aliases: ["select"] },
-];
 
 /** Slash-menu items for the "Inputs" group. */
-export function inputSlashItems(editor: unknown) {
-  return inputItems.map(({ key, title, subtext, aliases, props }) => ({
-    key,
-    title,
-    subtext,
-    aliases,
-    group: "Inputs",
-    onItemClick: () => {
-      insertOrUpdateBlockForSlashMenu(editor as never, { type: key, props } as never);
-    },
-  }));
+export function inputSlashItems(editor: FormEditorInstance) {
+  return fieldTypes.map((key) => {
+    const { label, subtext, aliases } = describeField(key);
+    return {
+      key,
+      title: label,
+      subtext,
+      aliases: [...aliases],
+      group: "Inputs",
+      onItemClick: () => {
+        insertOrUpdateBlockForSlashMenu(editor, { type: key });
+      },
+    };
+  });
 }

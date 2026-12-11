@@ -2,12 +2,11 @@ import { Button } from "@tally-clone/ui/components/button";
 import { Skeleton } from "@tally-clone/ui/components/skeleton";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeftIcon } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Link, useParams } from "react-router";
 
 import { FormEditor } from "@/editor/form-editor";
-import { PreviewContext } from "@/editor/preview-context";
-import { validateAnswers, type Answer, type Answers, type Errors } from "@/editor/validation";
+import { PreviewContext, usePreviewState } from "@/editor/preview-context";
 import { trpc } from "@/utils/trpc";
 
 export default function FormPreviewRoute() {
@@ -43,28 +42,7 @@ export default function FormPreviewRoute() {
 
 function PreviewPage({ form }: { form: { id: string; title: string; content: unknown } }) {
   const content = useMemo(() => (Array.isArray(form.content) ? form.content : []), [form.content]);
-  const [answers, setAnswers] = useState<Answers>({});
-  const [errors, setErrors] = useState<Errors>({});
-  const [submitted, setSubmitted] = useState(false);
-
-  const state = useMemo(
-    () => ({
-      answers,
-      errors,
-      setAnswer: (blockId: string, answer: Answer) => {
-        setAnswers((a) => ({ ...a, [blockId]: answer }));
-        setErrors(({ [blockId]: _cleared, ...rest }) => rest);
-        setSubmitted(false);
-      },
-    }),
-    [answers, errors],
-  );
-
-  const onSubmit = () => {
-    const found = validateAnswers(content as never, answers);
-    setErrors(found);
-    setSubmitted(Object.keys(found).length === 0);
-  };
+  const { state, submit, submitted, hasErrors } = usePreviewState(content);
 
   return (
     <div className="overflow-y-auto">
@@ -82,10 +60,10 @@ function PreviewPage({ form }: { form: { id: string; title: string; content: unk
           <FormEditor initialContent={content} editable={false} />
         </PreviewContext.Provider>
         <div className="mt-6 px-[54px]">
-          <Button type="button" onClick={onSubmit} data-preview-submit>
+          <Button type="button" onClick={submit} data-preview-submit>
             Submit
           </Button>
-          {Object.keys(errors).length > 0 && (
+          {hasErrors && (
             <p role="alert" className="mt-2 text-sm text-red-500">
               Please fix the highlighted fields.
             </p>

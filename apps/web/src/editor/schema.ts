@@ -3,7 +3,7 @@ import { BlockNoteSchema, createHeadingBlockSpec, defaultBlockSpecs } from "@blo
 import { fieldBlockSpecs } from "./field-blocks";
 
 /**
- * The single BlockNote schema for a Form. Editor (editable) and Preview (read-only, ticket 07)
+ * The single BlockNote schema for a Form. Editor (editable) and Preview (read-only)
  * both import it, so a document always renders the same way.
  *
  * Field blocks are in field-blocks.tsx; mirror them in packages/api/src/form-content.ts.
