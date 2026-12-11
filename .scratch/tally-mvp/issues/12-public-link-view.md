@@ -1,6 +1,6 @@
 # 12: Public link shows the Published form
 
-Status: needs-triage
+Status: resolved
 Blocked by: 11
 ADR: docs/adr/0004-publishing-snapshots-the-form.md, docs/adr/0003-preview-on-readonly-blocknote.md
 
@@ -26,3 +26,5 @@ ADR: docs/adr/0004-publishing-snapshots-the-form.md, docs/adr/0003-preview-on-re
 - The page works logged out in a fresh browser profile.
 
 ## Comments
+
+- Done. `public.getForm({ shortId })` returns `{ status: "open", title, content }` (snapshot only), `{ status: "closed" }` for an unpublished Form, NOT_FOUND otherwise. Prefix resolution lives in `packages/api/src/form-lookup.ts` (`findFormByShortId`, `idPrefixRange`) for ticket 13 to reuse. Page is `apps/web/src/routes/f.$id.tsx` (standalone via `handle = { standalone: true }`, which hides the root header), sharing `FormView` with Preview. Verified logged out in the browser against a source-built server.

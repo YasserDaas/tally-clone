@@ -5,8 +5,8 @@ import { ArrowLeftIcon } from "lucide-react";
 import { useMemo } from "react";
 import { Link, useParams } from "react-router";
 
-import { FormEditor } from "@/editor/form-editor";
-import { PreviewContext, usePreviewState } from "@/editor/preview-context";
+import { FormView } from "@/editor/form-view";
+import { usePreviewState } from "@/editor/preview-context";
 import { trpc } from "@/utils/trpc";
 
 export default function FormPreviewRoute() {
@@ -53,12 +53,7 @@ function PreviewPage({ form }: { form: { id: string; title: string; content: unk
 				<span className="text-sm text-muted-foreground">Preview</span>
 			</div>
 			<div className="mx-auto max-w-3xl px-4 pb-24 pt-6">
-				<h1 className="mb-4 px-[54px] text-4xl font-bold" data-preview-title>
-					{form.title}
-				</h1>
-				<PreviewContext.Provider value={state}>
-					<FormEditor initialContent={content} editable={false} />
-				</PreviewContext.Provider>
+				<FormView title={form.title} content={content} state={state} />
 				<div className="mt-6 px-[54px]">
 					<Button type="button" onClick={submit} data-preview-submit>
 						Submit

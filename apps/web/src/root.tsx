@@ -3,7 +3,15 @@ import { QueryClientProvider } from "@tanstack/react-query";
 
 import "./index.css";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+import {
+	isRouteErrorResponse,
+	Links,
+	Meta,
+	Outlet,
+	Scripts,
+	ScrollRestoration,
+	useMatches
+} from "react-router";
 
 import type { Route } from "./+types/root";
 import Header from "./components/header";
@@ -41,7 +49,13 @@ export function HydrateFallback() {
 	return <div>Loading...</div>;
 }
 
+/** Routes that set `handle = { standalone: true }` render without the app header (e.g. the Public link). */
+function useStandalone() {
+	return useMatches().some((m) => (m.handle as { standalone?: boolean } | undefined)?.standalone);
+}
+
 export default function App() {
+	const standalone = useStandalone();
 	return (
 		<QueryClientProvider client={queryClient}>
 			<ThemeProvider
@@ -50,8 +64,8 @@ export default function App() {
 				disableTransitionOnChange
 				storageKey="vite-ui-theme"
 			>
-				<div className="grid grid-rows-[auto_1fr] h-svh">
-					<Header />
+				<div className={standalone ? "h-svh" : "grid grid-rows-[auto_1fr] h-svh"}>
+					{!standalone && <Header />}
 					<Outlet />
 				</div>
 				<Toaster richColors />

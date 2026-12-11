@@ -1,10 +1,11 @@
 import { forms } from "@tally-clone/db/schema/forms";
 import type { Database } from "@tally-clone/db";
 import { TRPCError } from "@trpc/server";
-import { and, between, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { formContentSchema } from "../form-content";
+import { idPrefixRange } from "../form-lookup";
 import { protectedProcedure, router } from "../index";
 
 const formId = z.object({ id: z.uuid() });
@@ -27,13 +28,7 @@ async function newFormId(ctx: { db: Database; generateId?: () => string }) {
 		const [taken] = await ctx.db
 			.select({ id: forms.id })
 			.from(forms)
-			.where(
-				between(
-					forms.id,
-					`${prefix}-0000-0000-0000-000000000000`,
-					`${prefix}-ffff-ffff-ffff-ffffffffffff`
-				)
-			)
+			.where(idPrefixRange(prefix))
 			.limit(1);
 		if (!taken) return id;
 	}
